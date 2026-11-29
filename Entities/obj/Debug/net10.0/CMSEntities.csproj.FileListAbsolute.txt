@@ -1,0 +1,12 @@
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\bin\Debug\net10.0\CMSEntities.deps.json
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\bin\Debug\net10.0\CMSEntities.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\bin\Debug\net10.0\CMSEntities.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntities.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntities.AssemblyInfoInputs.cache
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntities.AssemblyInfo.cs
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntities.csproj.CoreCompileInputs.cache
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntities.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\refint\CMSEntities.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntities.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\ref\CMSEntities.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\Entities\obj\Debug\net10.0\CMSEntit.988A1F36.Up2Date

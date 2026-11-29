@@ -1,0 +1,13 @@
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\netstandard2.0\CMSLogic.csproj.AssemblyReference.cache
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\netstandard2.0\CMSLogic.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\netstandard2.0\CMSLogic.csproj.CoreCompileInputs.cache
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSLogic.deps.json
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSLogic.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSLogic.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSData.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSLogger.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSData.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\netstandard2.0\CMSLogger.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\netstandard2.0\CMSLogic.csproj.Up2Date
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\netstandard2.0\CMSLogic.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\netstandard2.0\CMSLogic.pdb

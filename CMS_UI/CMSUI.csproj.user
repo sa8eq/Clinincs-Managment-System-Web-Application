@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup />
+  <ItemGroup>
+    <Compile Update="Appointments\AddEditAppointment.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Appointments\AppoitnmentDetails.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Appointments\ManageAppointments.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Dashboard\AdminDashboard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="DoctorSchadule\ManageDoctorSchadule.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Doctors\AddEditDoctor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Doctors\DoctorInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Doctors\ManageDoctors.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="InsuranceCompanies\AddEditInsuranceCompany.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="InsuranceCompanies\ManageInsuraanceCompanies.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Invoices\AddEditInvoice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Invoices\ManageInvoices.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="LogIn.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Patients\AddEditPatient.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Patients\ManagePatients.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Patients\PatientInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Prescription\PrescriptionInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Specialties\AddEditSpecialty.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Specialties\ManageSpecialties.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Specialties\SpecialtyInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Users\AddEditUser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Users\ManageUsers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Users\UserInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Visits\ManageVisits.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Visits\StartVisit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Visits\VisitInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>

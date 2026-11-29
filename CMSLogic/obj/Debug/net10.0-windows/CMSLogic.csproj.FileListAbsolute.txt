@@ -1,0 +1,17 @@
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSLogic.deps.json
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSLogic.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSLogic.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSData.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSEntities.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSLogger.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSData.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSEntities.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\bin\Debug\net10.0-windows\CMSLogger.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.csproj.AssemblyReference.cache
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.csproj.CoreCompileInputs.cache
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.csproj.Up2Date
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\refint\CMSLogic.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\ref\CMSLogic.dll
