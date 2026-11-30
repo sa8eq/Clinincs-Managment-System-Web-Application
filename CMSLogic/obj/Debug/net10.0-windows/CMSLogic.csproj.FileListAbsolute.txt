@@ -15,3 +15,4 @@ C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clini
 C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\refint\CMSLogic.dll
 C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.pdb
 C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\ref\CMSLogic.dll
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogic\obj\Debug\net10.0-windows\CMSLogic.sourcelink.json

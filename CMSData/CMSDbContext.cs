@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CMSData
 {
-    public class CmsDbContext : DbContext
+    public class CMSDbContext : DbContext
     {
-        public CmsDbContext(DbContextOptions<CmsDbContext> options)
+        public CMSDbContext(DbContextOptions<CMSDbContext> options)
             : base(options)
         {
         }

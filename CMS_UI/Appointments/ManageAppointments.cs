@@ -53,7 +53,7 @@ namespace CMS_UI.Appointments
         {
             _dt = clsAppointment.GetAllAppointments();
             _FillSpecialtiesComboBox();
-            if (_dt.Rows.Count>0)
+            if (_dt.Rows.Count > 0)
             {
                 dataGridView1.DataSource = _dt;
 

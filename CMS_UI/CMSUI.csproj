@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <OutputType>WinExe</OutputType>
+    <OutputType>Exe</OutputType>
     <RootNamespace>CMS_UI</RootNamespace>
     <AssemblyName>CMS_UI</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -33,5 +33,10 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CMSLogic\CMSLogic.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>
