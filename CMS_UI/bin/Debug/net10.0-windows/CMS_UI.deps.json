@@ -967,6 +967,7 @@
         "dependencies": {
           "CMSData": "1.0.0",
           "CMSEntities": "1.0.0",
+          "CMSLogger": "1.0.0",
           "EFCore.BulkExtensions": "10.0.2",
           "Microsoft.EntityFrameworkCore": "10.0.15"
         },

@@ -6,3 +6,4 @@ C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clini
 C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogger\bin\Debug\netstandard2.0\CMSLogger.pdb
 C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogger\obj\Debug\netstandard2.0\CMSLogger.dll
 C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogger\obj\Debug\netstandard2.0\CMSLogger.pdb
+C:\Users\sadeq\Desktop\كورسات مابعد الخارطة\مشاريع\Clinic Managment Web App\CMSLogger\obj\Debug\netstandard2.0\CMSLogger.sourcelink.json

@@ -2928,6 +2928,7 @@
     "net10.0-windows": [
       "CMSData >= 1.0.0",
       "CMSEntities >= 1.0.0",
+      "CMSLogger >= 1.0.0",
       "EFCore.BulkExtensions >= 10.0.2",
       "Microsoft.CSharp >= 4.7.0",
       "Microsoft.EntityFrameworkCore >= 10.0.15",
@@ -2970,6 +2971,9 @@
           "projectReferences": {
             "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj": {
               "projectPath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj"
+            },
+            "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSLogger\\CMSLogger.csproj": {
+              "projectPath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSLogger\\CMSLogger.csproj"
             },
             "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\Entities\\CMSEntities.csproj": {
               "projectPath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\Entities\\CMSEntities.csproj"

@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\CMSData\CMSData.csproj" />
+    <ProjectReference Include="..\CMSLogger\CMSLogger.csproj" />
     <ProjectReference Include="..\Entities\CMSEntities.csproj" />
     <PackageReference Include="EFCore.BulkExtensions" Version="10.0.2" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />

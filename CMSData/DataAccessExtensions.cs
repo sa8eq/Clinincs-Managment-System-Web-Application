@@ -8,10 +8,7 @@ namespace CMSData
 {
     public static class DataAccessExtensions
     {
-        public static IServiceCollection AddDataAccess(
-            this IServiceCollection services,
-            string connectionString,
-            bool isDevelopment = false)
+        public static IServiceCollection AddDataAccess(this IServiceCollection services,string connectionString,bool isDevelopment = false)
         {
             services.AddDbContextFactory<CMSDbContext>(options =>
             {
@@ -25,6 +22,7 @@ namespace CMSData
             });
 
             services.AddScoped<AppointmentRepo>();
+            services.AddScoped<clsConsoleLogger>();
 
             return services;
         }

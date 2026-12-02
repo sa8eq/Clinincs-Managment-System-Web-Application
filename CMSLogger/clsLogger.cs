@@ -28,3 +28,15 @@ public static class clsLogger
         }
     }
 }
+public class clsConsoleLogger
+{
+    public void LogToConsole(Exception ex, string customMessage = "Database Error")
+    {
+        Console.Error.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {customMessage}");
+        Console.Error.WriteLine($"Exception: {ex.Message}");
+        if (ex.InnerException != null)
+        {
+            Console.Error.WriteLine($"Inner Exception: {ex.InnerException.Message}");
+        }
+    }
+}

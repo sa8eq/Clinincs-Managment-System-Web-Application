@@ -1,47 +1,177 @@
 ﻿using CMSData;
+using CMSEntities;
 using CMSLogic;
 using CMSLogic.Appointments;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace CMS_UI
 {
     internal static class Program
     {
-        public static IServiceProvider provider { get; private set; } = null!;
+        public static IServiceProvider Provider { get; private set; } = null!;
 
         static async Task Main()
         {
-            IConfiguration configuration = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .Build();
+            using var ct = new CancellationTokenSource();
 
-            string? connectionStringOrNull = configuration.GetConnectionString("DefaultConnection");
-            if (connectionStringOrNull == null)
+            IConfiguration configuration = BuildConfiguration();
+            string connectionString = GetRequiredConnectionString(configuration);
+            Provider = BuildServiceProvider(connectionString, isDevelopment: true);
+
+            //await GetAllAppointments(ct.Token);
+            //Console.WriteLine("----------------------------------------------------------\n");
+
+            //await GetAppointmentByID(47, ct.Token);
+            //Console.WriteLine("----------------------------------------------------------\n");
+
+
+            //int doctorID = 5;
+            //DateTime date = new DateTime(2026, 7, 27, 14, 20, 0);
+            //bool hasConflict = await CheckAptConflict(doctorID, date, -1,ct.Token);
+            //if(hasConflict)
+            //{
+            //    Console.WriteLine("There Is A Previous Appoitnment In The Same Time");
+            //}
+            //else
+            //{
+            //    Console.WriteLine("There Is No Previous Appoitnment In The Same Time, You Can Book The Appoitnemtn At The Chosen Time");
+            //}
+            //Console.WriteLine("----------------------------------------------------------\n");
+
+
+            //await PrintBookedSlots(6, new DateTime(2026, 7, 28), ct.Token);
+            //Console.WriteLine("----------------------------------------------------------\n");
+
+
+            //var newAppointment = new Appointment
+            //{
+            //    PatientID = 4,
+            //    DoctorID = 6,
+            //    UserID = 2,
+            //    ServiceID = 6,
+            //    AppointmentDate = new DateTime(2026, 10, 28, 12, 30, 0),
+            //    Status = enStatus.Pending.ToString()
+
+            //};
+            //await AddAppointment(newAppointment, ct.Token);
+            //Console.WriteLine("----------------------------------------------------------\n");
+
+            bool IsUpdated = await UpdateAppointment(48);
+            if (IsUpdated)
             {
-                throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+                Console.WriteLine("Appointment Has Successfully Updated");
+            }
+            else
+            {
+                Console.WriteLine("Failed Updating Appointment");
+            }
+        }
+        public static async Task PrintBookedSlots(int doctorID,DateTime appointmentDate,CancellationToken ct = default)
+        {
+            var aptService = Provider.GetRequiredService<AppointmentService>();
+            
+
+            List<string> bookedSlots = await aptService.GetBookedSlotsForDoctor(doctorID, appointmentDate, ct);
+
+            Console.WriteLine($"Booked Appointments For Doctor With ID: {doctorID} At Date:{appointmentDate:yyyy-MM-dd}:");
+
+            if (bookedSlots.Count == 0)
+            {
+                Console.WriteLine("There Are No Slots Appoitnemtns Booked In This Day");
+                return;
             }
 
-            var services = new ServiceCollection();
-            services.AddDataAccess(connectionStringOrNull, isDevelopment: true);
-            services.AddBusinessLogic();
+            foreach (string slot in bookedSlots)
+            {
+                Console.WriteLine($"  - {slot}");
+            }
+        }
+        public static async Task<bool> UpdateAppointment(int appointmentID, CancellationToken ct = default)
+        {
+  
+            var aptService = Provider.GetRequiredService<AppointmentService>();
 
-            provider = services.BuildServiceProvider();
+            var existing = await aptService.GetAppointmentByID(appointmentID, ct);
+            if (existing == null)
+            {
+                Console.WriteLine($"Appointment #{appointmentID} not found.");
+                return false;
+            }
 
-            var appointmentService = provider.GetRequiredService<AppointmentService>();
-            var appointments = await appointmentService.GetAllAppointments();
+            existing.Notes = "Updated notes from Program.cs";
+            existing.Status = enStatus.Completed.ToString();
+
+            bool updated = await aptService.UpdateAppointment(existing, ct);
+            Console.WriteLine($"Update result for Appointment #{appointmentID}: {updated}");
+            return updated;
+        }
+        public static async Task<int> AddAppointment(Appointment app, CancellationToken ct = default)
+        {
+            var aptService = Provider.GetRequiredService<AppointmentService>();
+            int newID = await aptService.AddNewAppointment(app, ct);
+            Console.WriteLine($"New AppointmentID returned: {newID}");
+            return newID;
+        }
+        
+        public static async Task<bool> CheckAptConflict(int doctorID, DateTime appointmentDate, int excludeAppointmentID = -1, CancellationToken ct = default)
+        {
+            var aptService = Provider.GetRequiredService<AppointmentService>();
+            bool hasConflict = await aptService.CheckAppointmentConflict(doctorID, appointmentDate, excludeAppointmentID, ct);
+            return hasConflict;
+        }
+        public static async Task GetAppointmentByID(int id, CancellationToken ct)
+        {
+            var aptService = Provider.GetRequiredService<AppointmentService>();
+            Appointment a = await aptService.GetAppointmentByID(id, ct);
+            if(a==null)
+            {
+                Console.WriteLine("There Is No Appoitnemt With ID: " + id);
+                return;
+            }
+
+            Console.WriteLine($"{a.AppointmentID} | {a.DoctorID} | {a.PatientID} | {a.UserID} | {a.ServiceID} | {a.AppointmentDate:yyyy-MM-dd HH:mm} | {a.Status}");
+        }
+        public static async Task GetAllAppointments(CancellationToken ct = default)
+        {
+            var appointmentService = Provider.GetRequiredService<AppointmentService>();
+            var appointments = await appointmentService.GetAllAppointments(ct);
 
             Console.WriteLine($"Total appointments: {appointments.Count}");
             foreach (var a in appointments)
             {
                 Console.WriteLine($"{a.AppointmentID} | {a.PatientName} | {a.DoctorName} | {a.SpecialtyName} | {a.ServiceName} | {a.AppointmentDate:yyyy-MM-dd HH:mm} | {a.Status}");
             }
+        }
+        
+        public static IConfiguration BuildConfiguration()
+        {
+            return new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .Build();
+        }
+        public static string GetRequiredConnectionString(IConfiguration configuration)
+        {
+            string? connectionString = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException($"Connection string 'DefaultConnection' not found.");
+            }
 
-            Console.WriteLine("Press Enter to exit...");
-            Console.ReadLine();
+            return connectionString;
+        }
+        public static IServiceProvider BuildServiceProvider(string connectionString, bool isDevelopment)
+        {
+            var services = new ServiceCollection();
+            services.AddDataAccess(connectionString, isDevelopment);
+            services.AddBusinessLogic();
+
+            return services.BuildServiceProvider();
         }
     }
 }
