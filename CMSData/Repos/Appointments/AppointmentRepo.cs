@@ -13,12 +13,12 @@ namespace CMSData.Repos.Appointments
 {
     public class AppointmentRepo
     {
-        private readonly IDbContextFactory<CMSDbContext> _factory;
+        private readonly CMSDbContext _dbcontext;
         private readonly clsConsoleLogger _logger;
 
-        public AppointmentRepo(IDbContextFactory<CMSDbContext> factory, clsConsoleLogger logger)
+        public AppointmentRepo(CMSDbContext dbContext, clsConsoleLogger logger)
         {
-            _factory = factory;
+            _dbcontext = dbContext;
             _logger = logger;
         }
 
@@ -26,11 +26,10 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-                await using var db = await _factory.CreateDbContextAsync(ct);
 
                 var param = new SqlParameter("@AppointmentID", SqlDbType.Int) { Value = appointmentID };
 
-                var results = await db.Appointments
+                var results = await _dbcontext.Appointments
                     .FromSqlRaw("EXEC dbo.SP_GetAppointmentByID @AppointmentID", param)
                     .ToListAsync(ct);
 
@@ -40,7 +39,7 @@ namespace CMSData.Repos.Appointments
             {
                 throw;
             }
-            catch (Exception ex) when (ex is SqlException || ex is DbException || ex is InvalidOperationException)
+            catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"GetAppointmentByID({appointmentID})");
                 return null;
@@ -51,9 +50,8 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-                await using var db = await _factory.CreateDbContextAsync(ct);
 
-                return await db.Database
+                return await _dbcontext.Database
                     .SqlQueryRaw<AppointmentListItem>("EXEC dbo.SP_GetAllAppointments")
                     .ToListAsync(ct);
             }
@@ -61,7 +59,7 @@ namespace CMSData.Repos.Appointments
             {
                 throw;
             }
-            catch (Exception ex) when (ex is SqlException || ex is DbException || ex is InvalidOperationException)
+            catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "GetAllAppointments");
                 return new List<AppointmentListItem>();
@@ -72,9 +70,8 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-                await using var db = await _factory.CreateDbContextAsync(ct);
 
-                return await db.Appointments
+                return await _dbcontext.Appointments
                     .AsNoTracking()
                     .AnyAsync(a => a.DoctorID == doctorID && a.AppointmentDate == appointmentDate && a.AppointmentID != excludeAppointmentID && a.Status != "Cancelled",ct);
             }
@@ -82,7 +79,7 @@ namespace CMSData.Repos.Appointments
             {
                 throw;
             }
-            catch (Exception ex) when (ex is SqlException || ex is DbException || ex is InvalidOperationException)
+            catch (Exception ex)
             {
                 _logger.LogToConsole(
                     ex,
@@ -95,12 +92,11 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-                await using var db = await _factory.CreateDbContextAsync(ct);
 
                 var startOfDay = appointmentDate.Date;
                 var endOfDay = startOfDay.AddDays(1);
 
-                var dates = await db.Appointments
+                var dates = await _dbcontext.Appointments
                     .AsNoTracking()
                     .Where(a => a.DoctorID == doctorID
                              && a.AppointmentDate >= startOfDay
@@ -119,7 +115,7 @@ namespace CMSData.Repos.Appointments
             {
                 throw;
             }
-            catch (Exception ex) when (ex is SqlException || ex is DbException || ex is InvalidOperationException)
+            catch (Exception ex)
             {
                 _logger.LogToConsole(
                     ex,
@@ -132,12 +128,11 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-                await using var db = await _factory.CreateDbContextAsync(ct);
 
                 appointment.Notes = string.IsNullOrEmpty(appointment.Notes) ? null : appointment.Notes;
 
-                await db.Appointments.AddAsync(appointment, ct);
-                await db.SaveChangesAsync(ct);
+                await _dbcontext.Appointments.AddAsync(appointment, ct);
+                await _dbcontext.SaveChangesAsync(ct);
 
                 return appointment.AppointmentID > 0 ? appointment.AppointmentID : -1;
             }
@@ -145,7 +140,7 @@ namespace CMSData.Repos.Appointments
             {
                 throw;
             }
-            catch (Exception ex) when (ex is SqlException || ex is DbException || ex is InvalidOperationException || ex is DbUpdateException)
+            catch (Exception ex) 
             {
                 _logger.LogToConsole(
                     ex,
@@ -158,9 +153,8 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-                await using var db = await _factory.CreateDbContextAsync(ct);
 
-                var existing = await db.Appointments
+                var existing = await _dbcontext.Appointments
                     .FirstOrDefaultAsync(a => a.AppointmentID == appointment.AppointmentID, ct);
 
                 if (existing == null)
@@ -174,14 +168,14 @@ namespace CMSData.Repos.Appointments
                 existing.ServiceID = appointment.ServiceID;
                 existing.Notes = string.IsNullOrEmpty(appointment.Notes) ? null : appointment.Notes;
 
-                await db.SaveChangesAsync(ct);
+                await _dbcontext.SaveChangesAsync(ct);
                 return true;
             }
             catch (OperationCanceledException)
             {
                 throw;
             }
-            catch (Exception ex) when (ex is SqlException || ex is DbException || ex is InvalidOperationException || ex is DbUpdateException)
+            catch (Exception ex) 
             {
                 _logger.LogToConsole(ex, $"UpdateAppointment(appointmentID={appointment.AppointmentID})");
                 return false;

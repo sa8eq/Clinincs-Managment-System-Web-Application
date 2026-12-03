@@ -1,4 +1,5 @@
 ﻿using CMSData.Repos.Appointments;
+using CMSData.Repos.DoctorSchedules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -10,19 +11,19 @@ namespace CMSData
     {
         public static IServiceCollection AddDataAccess(this IServiceCollection services,string connectionString,bool isDevelopment = false)
         {
-            services.AddDbContextFactory<CMSDbContext>(options =>
+            services.AddDbContext<CMSDbContext>(options =>
             {
                 options.UseSqlServer(connectionString);
 
                 if (isDevelopment)
                 {
                     options.LogTo(Console.WriteLine, LogLevel.Information);
-                    //options.EnableSensitiveDataLogging();
                 }
             });
 
             services.AddScoped<AppointmentRepo>();
             services.AddScoped<clsConsoleLogger>();
+            services.AddScoped<DoctorScheduleRepo>();
 
             return services;
         }

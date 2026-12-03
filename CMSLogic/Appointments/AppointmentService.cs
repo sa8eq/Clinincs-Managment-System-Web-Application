@@ -10,10 +10,11 @@ namespace CMSLogic.Appointments
     public class AppointmentService
     {
         private readonly AppointmentRepo _repo;
-
-        public AppointmentService(AppointmentRepo repo)
+        private readonly clsConsoleLogger _logger;
+        public AppointmentService(AppointmentRepo repo, clsConsoleLogger logger)
         {
             _repo = repo;
+            _logger = logger;
         }
 
         public async Task<List<AppointmentListItem>> GetAllAppointments(CancellationToken ct = default)

@@ -2,6 +2,7 @@
 using CMSEntities;
 using CMSLogic;
 using CMSLogic.Appointments;
+using CMSLogic.DoctorSchedules;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -25,15 +26,12 @@ namespace CMS_UI
 
             //await GetAllAppointments(ct.Token);
             //Console.WriteLine("----------------------------------------------------------\n");
-
             //await GetAppointmentByID(47, ct.Token);
             //Console.WriteLine("----------------------------------------------------------\n");
-
-
             //int doctorID = 5;
             //DateTime date = new DateTime(2026, 7, 27, 14, 20, 0);
-            //bool hasConflict = await CheckAptConflict(doctorID, date, -1,ct.Token);
-            //if(hasConflict)
+            //bool hasConflict = await CheckAptConflict(doctorID, date, -1, ct.Token);
+            //if (hasConflict)
             //{
             //    Console.WriteLine("There Is A Previous Appoitnment In The Same Time");
             //}
@@ -42,12 +40,8 @@ namespace CMS_UI
             //    Console.WriteLine("There Is No Previous Appoitnment In The Same Time, You Can Book The Appoitnemtn At The Chosen Time");
             //}
             //Console.WriteLine("----------------------------------------------------------\n");
-
-
             //await PrintBookedSlots(6, new DateTime(2026, 7, 28), ct.Token);
             //Console.WriteLine("----------------------------------------------------------\n");
-
-
             //var newAppointment = new Appointment
             //{
             //    PatientID = 4,
@@ -56,25 +50,118 @@ namespace CMS_UI
             //    ServiceID = 6,
             //    AppointmentDate = new DateTime(2026, 10, 28, 12, 30, 0),
             //    Status = enStatus.Pending.ToString()
-
             //};
             //await AddAppointment(newAppointment, ct.Token);
             //Console.WriteLine("----------------------------------------------------------\n");
+            //bool IsUpdated = await UpdateAppointment(49);
+            //if (IsUpdated)
+            //{
+            //    Console.WriteLine("Appointment Has Successfully Updated");
+            //}
+            //else
+            //{
+            //    Console.WriteLine("Failed Updating Appointment");
+            //}
 
-            bool IsUpdated = await UpdateAppointment(48);
-            if (IsUpdated)
+
+            List<DoctorSchedule> scheds = new List<DoctorSchedule>
             {
-                Console.WriteLine("Appointment Has Successfully Updated");
-            }
-            else
+                new DoctorSchedule
+                {
+                    DoctorID = 5,
+                    DayOfWeek = 1,
+                    StartTime = new TimeSpan(9, 0,0),
+                    EndTime = new TimeSpan(17, 0,0)
+                },
+                new DoctorSchedule
+                {
+                    DoctorID = 5,
+                    DayOfWeek = 2,
+                    StartTime = new TimeSpan(10, 0,0),
+                    EndTime = new TimeSpan(16, 0,0)
+                },
+                new DoctorSchedule
+                {
+                    DoctorID = 5,
+                    DayOfWeek = 3,
+                    StartTime = new TimeSpan(9, 30,0),
+                    EndTime = new TimeSpan(15, 30,0)
+                }
+            };
+            //await AddDoctorSchedule(scheds, ct.Token);
+            //await GetDoctorScheduleByDoctorID(5, ct.Token);
+            //await DeleteDoctorSchedule(5, ct.Token);
+            //await UpdateDoctorSchedule(scheds, ct.Token);
+            //foreach (var item in scheds)
+            //{
+            //    item.ScheduleID = 0;
+            //}
+            //await UpdateDoctorSchedule(scheds, ct.Token);
+            //foreach (var item in scheds)
+            //{
+            //    item.ScheduleID = 0;
+            //}
+            //await UpdateDoctorSchedule(scheds, ct.Token);
+            //foreach (var item in scheds)
+            //{
+            //    item.ScheduleID = 0;
+            //}
+            //await UpdateDoctorSchedule(scheds, ct.Token);
+            //foreach (var item in scheds)
+            //{
+            //    item.ScheduleID = 0;
+            //}
+            //await UpdateDoctorSchedule(scheds, ct.Token);
+        }
+
+        public static async Task AddDoctorSchedule(List<DoctorSchedule> scheds, CancellationToken ct)
+        {
+            using var scope = Provider.CreateScope();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            List<int> ids = await schedServs.AddDoctorScheduleAsync(scheds, ct);
+            foreach(int i in ids)
             {
-                Console.WriteLine("Failed Updating Appointment");
+                Console.WriteLine(i);
             }
+
+        }
+        public static async Task UpdateDoctorSchedule(List<DoctorSchedule> sched, CancellationToken ct)
+        {
+            using var scope = Provider.CreateScope();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            List<int> ids = await schedServs.UpdateDoctorScheduleAsync(sched, ct);
+            foreach (int i in ids)
+            {
+                Console.WriteLine(i);
+            }
+        }
+        public static async Task DeleteDoctorSchedule(int doctorID, CancellationToken ct)
+        {
+            using var scope = Provider.CreateScope();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            bool deleted = await schedServs.DeleteDoctorSchedulesByDoctorIDAsync(doctorID, ct);
+            if(deleted)
+            {
+                Console.WriteLine($"Doctor Scheule Of Doctor With ID: {doctorID} Has Been Successfully Deleted");
+            }
+
+        }
+        public static async Task GetDoctorScheduleByDoctorID(int doctorID, CancellationToken ct)
+        {
+            using var scope = Provider.CreateScope();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            List<DoctorSchedule> sched = await schedServs.GetDoctorScheduleByDoctorIDAsync(doctorID, ct); 
+            foreach(var s in sched)
+            {
+                Console.WriteLine($"Record: {s.ScheduleID} Is For Doctor With ID: {s.DoctorID} He Works At {s.DayOfWeek} Days Of The Week From: {s.StartTime} Untill {s.EndTime}");
+            }
+
         }
         public static async Task PrintBookedSlots(int doctorID,DateTime appointmentDate,CancellationToken ct = default)
         {
-            var aptService = Provider.GetRequiredService<AppointmentService>();
-            
+            using var scope = Provider.CreateScope();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+
 
             List<string> bookedSlots = await aptService.GetBookedSlotsForDoctor(doctorID, appointmentDate, ct);
 
@@ -94,7 +181,8 @@ namespace CMS_UI
         public static async Task<bool> UpdateAppointment(int appointmentID, CancellationToken ct = default)
         {
   
-            var aptService = Provider.GetRequiredService<AppointmentService>();
+            using var scope = Provider.CreateScope();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
 
             var existing = await aptService.GetAppointmentByID(appointmentID, ct);
             if (existing == null)
@@ -112,21 +200,23 @@ namespace CMS_UI
         }
         public static async Task<int> AddAppointment(Appointment app, CancellationToken ct = default)
         {
-            var aptService = Provider.GetRequiredService<AppointmentService>();
+            using var scope = Provider.CreateScope();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
             int newID = await aptService.AddNewAppointment(app, ct);
             Console.WriteLine($"New AppointmentID returned: {newID}");
             return newID;
         }
-        
         public static async Task<bool> CheckAptConflict(int doctorID, DateTime appointmentDate, int excludeAppointmentID = -1, CancellationToken ct = default)
         {
-            var aptService = Provider.GetRequiredService<AppointmentService>();
+            using var scope = Provider.CreateScope();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
             bool hasConflict = await aptService.CheckAppointmentConflict(doctorID, appointmentDate, excludeAppointmentID, ct);
             return hasConflict;
         }
         public static async Task GetAppointmentByID(int id, CancellationToken ct)
         {
-            var aptService = Provider.GetRequiredService<AppointmentService>();
+            using var scope = Provider.CreateScope();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
             Appointment a = await aptService.GetAppointmentByID(id, ct);
             if(a==null)
             {
@@ -138,8 +228,9 @@ namespace CMS_UI
         }
         public static async Task GetAllAppointments(CancellationToken ct = default)
         {
-            var appointmentService = Provider.GetRequiredService<AppointmentService>();
-            var appointments = await appointmentService.GetAllAppointments(ct);
+            using var scope = Provider.CreateScope();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var appointments = await aptService.GetAllAppointments(ct);
 
             Console.WriteLine($"Total appointments: {appointments.Count}");
             foreach (var a in appointments)
@@ -147,7 +238,6 @@ namespace CMS_UI
                 Console.WriteLine($"{a.AppointmentID} | {a.PatientName} | {a.DoctorName} | {a.SpecialtyName} | {a.ServiceName} | {a.AppointmentDate:yyyy-MM-dd HH:mm} | {a.Status}");
             }
         }
-        
         public static IConfiguration BuildConfiguration()
         {
             return new ConfigurationBuilder()
