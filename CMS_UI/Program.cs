@@ -1,7 +1,10 @@
 ﻿using CMSData;
+using CMSData.Repos.Appointments;
+using CMSData.Repos.Doctors;
 using CMSEntities;
 using CMSLogic;
 using CMSLogic.Appointments;
+using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -64,30 +67,30 @@ namespace CMS_UI
             //}
 
 
-            List<DoctorSchedule> scheds = new List<DoctorSchedule>
-            {
-                new DoctorSchedule
-                {
-                    DoctorID = 5,
-                    DayOfWeek = 1,
-                    StartTime = new TimeSpan(9, 0,0),
-                    EndTime = new TimeSpan(17, 0,0)
-                },
-                new DoctorSchedule
-                {
-                    DoctorID = 5,
-                    DayOfWeek = 2,
-                    StartTime = new TimeSpan(10, 0,0),
-                    EndTime = new TimeSpan(16, 0,0)
-                },
-                new DoctorSchedule
-                {
-                    DoctorID = 5,
-                    DayOfWeek = 3,
-                    StartTime = new TimeSpan(9, 30,0),
-                    EndTime = new TimeSpan(15, 30,0)
-                }
-            };
+            //List<DoctorSchedule> scheds = new List<DoctorSchedule>
+            //{
+            //    new DoctorSchedule
+            //    {
+            //        DoctorID = 5,
+            //        DayOfWeek = 1,
+            //        StartTime = new TimeSpan(9, 0,0),
+            //        EndTime = new TimeSpan(17, 0,0)
+            //    },
+            //    new DoctorSchedule
+            //    {
+            //        DoctorID = 5,
+            //        DayOfWeek = 2,
+            //        StartTime = new TimeSpan(10, 0,0),
+            //        EndTime = new TimeSpan(16, 0,0)
+            //    },
+            //    new DoctorSchedule
+            //    {
+            //        DoctorID = 5,
+            //        DayOfWeek = 3,
+            //        StartTime = new TimeSpan(9, 30,0),
+            //        EndTime = new TimeSpan(15, 30,0)
+            //    }
+            //};
             //await AddDoctorSchedule(scheds, ct.Token);
             //await GetDoctorScheduleByDoctorID(5, ct.Token);
             //await DeleteDoctorSchedule(5, ct.Token);
@@ -112,9 +115,133 @@ namespace CMS_UI
             //    item.ScheduleID = 0;
             //}
             //await UpdateDoctorSchedule(scheds, ct.Token);
+
+            var doct = new Doctor
+            {
+                DoctorID = 14,
+                PersonID = 25,
+                SpecialtyID = 1,
+                LicenseNumber = "Doctor",
+                HireDate = new DateTime(2099, 7, 15),
+                IsActive = true
+            };
+            //await GetdoctorByID(5, ct.Token);
+
+            //await GetdoctorByLicenseNumber("564651", ct.Token);
+            //await IsDoctorExistsByLicenseNumber("564651", ct.Token);
+            //await GetAllDoctors(ct.Token);
+
+            //await AddNewDoctor(doct, ct.Token);
+            //await UpdateDoctor(doct, ct.Token);
+            await DeleteDoctor(doct.DoctorID, ct.Token);
         }
 
-        public static async Task AddDoctorSchedule(List<DoctorSchedule> scheds, CancellationToken ct)
+
+
+        public static async Task GetdoctorByID(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            Doctor doct = await docServices.GetDoctorByID(id, ct);
+            if(doct!=null)
+            {
+                Console.WriteLine($"Doctor ID: {doct.DoctorID}, Person ID: {doct.PersonID}, Specialty ID: {doct.SpecialtyID}, License Number: {doct.LicenseNumber}, Hiring Date: {doct.HireDate:yyyy-MM-dd}, Status: {(doct.IsActive ? "Active" : "Not Active")}");
+            }
+            Console.WriteLine("----------------------------------------------------------\n");
+
+        }
+        public static async Task GetdoctorByLicenseNumber(string licenseNumber, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            Doctor doct = await docServices.GetDoctorByLicenseNumber(licenseNumber, ct);
+            if (doct != null)
+            {
+                Console.WriteLine($"Doctor ID: {doct.DoctorID}, Person ID: {doct.PersonID}, Specialty ID: {doct.SpecialtyID}, License Number: {doct.LicenseNumber}, Hiring Date: {doct.HireDate:yyyy-MM-dd}, Status: {(doct.IsActive ? "Active" : "Not Active")}");
+            }
+            Console.WriteLine("----------------------------------------------------------\n");
+        }
+        public static async Task IsDoctorExistsByLicenseNumber(string licenseNumber, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            bool IsExist = await docServices.IsDoctorExistsByLicenseNumber(licenseNumber, ct);
+            if (IsExist)
+            {
+                Console.WriteLine($"Yes Doctor With Licesne Number {licenseNumber} Already Exist");
+            }
+            else
+            {
+                Console.WriteLine($"There Is No Doctor With Licesne Number: {licenseNumber}");
+            }
+            Console.WriteLine("----------------------------------------------------------\n");
+        }
+        public static async Task GetAllDoctors(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            List<DoctorsListDTO> docs = await docServices.GetAllDoctors(ct);
+            foreach(DoctorsListDTO d in docs)
+            {
+                Console.WriteLine($"Doctor ID: {d.DoctorID}, Specialty ID: {d.SpecialtyID},Specialty: {d.SpecialtyName}, Person ID: {d.PersonID}, Specialty ID: {d.SpecialtyID}, License Number: {d.LicenseNumber}, Hiring Date: {d.HireDate:yyyy-MM-dd}, Status: {(d.IsActive ? "Active" : "Not Active")}");
+            }
+            Console.WriteLine("----------------------------------------------------------\n");
+        }
+        public static async Task AddNewDoctor(Doctor newDoctor, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            int newDocID = await docServices.AddNewDoctor(newDoctor, ct);
+            
+            if(newDocID==-1)
+            {
+                Console.WriteLine($"Adding New Doctor Failed");
+            }
+            else if(newDocID == -2)
+            {
+                Console.WriteLine($"Doctor With The Same License Number Already Exist {newDoctor.LicenseNumber}");
+            }
+            else
+            {
+                Console.WriteLine($"New Doctor Added With ID {newDocID}");
+
+            }
+
+
+        }
+        public static async Task UpdateDoctor(Doctor doc, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            bool updated = await docServices.UpdateDoctor(doc, ct);
+            if(updated)
+            {
+                Console.WriteLine($"Doctor With ID: {doc.DoctorID} Has Been Successfully Updated");
+            }
+            else
+            {
+                Console.WriteLine($"Failed Updating Doctor With ID: {doc.DoctorID}");
+            }
+        }
+        public static async Task DeleteDoctor(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            bool deleted = await docServices.DeleteDoctor(id, ct);
+            if(deleted)
+            {
+                Console.WriteLine($"Doctor With ID: {id} Has Been Successfully Deleted");
+            }
+            else
+            {
+                Console.WriteLine($"Failed Deleting Doctor With ID: {id}");
+            }
+
+        }
+        
+        
+        
+        public static async Task AddDoctorSchedule(List<DoctorSchedule> scheds, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
             var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
@@ -125,7 +252,7 @@ namespace CMS_UI
             }
 
         }
-        public static async Task UpdateDoctorSchedule(List<DoctorSchedule> sched, CancellationToken ct)
+        public static async Task UpdateDoctorSchedule(List<DoctorSchedule> sched, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
             var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
@@ -135,7 +262,7 @@ namespace CMS_UI
                 Console.WriteLine(i);
             }
         }
-        public static async Task DeleteDoctorSchedule(int doctorID, CancellationToken ct)
+        public static async Task DeleteDoctorSchedule(int doctorID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
             var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
@@ -146,7 +273,7 @@ namespace CMS_UI
             }
 
         }
-        public static async Task GetDoctorScheduleByDoctorID(int doctorID, CancellationToken ct)
+        public static async Task GetDoctorScheduleByDoctorID(int doctorID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
             var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
@@ -230,7 +357,7 @@ namespace CMS_UI
         {
             using var scope = Provider.CreateScope();
             var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
-            var appointments = await aptService.GetAllAppointments(ct);
+            List<AppointmentListItem> appointments = await aptService.GetAllAppointments(ct);
 
             Console.WriteLine($"Total appointments: {appointments.Count}");
             foreach (var a in appointments)

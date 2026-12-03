@@ -1,4 +1,5 @@
 ﻿using CMSLogic.Appointments;
+using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +11,7 @@ namespace CMSLogic
         {
             services.AddScoped<AppointmentService>();
             services.AddScoped<DoctorScheduleService>();
+            services.AddScoped<DoctorService>();
             
             return services;
         }
