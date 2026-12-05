@@ -6,6 +6,7 @@ using CMSLogic;
 using CMSLogic.Appointments;
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
+using CMSLogic.Roles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -65,8 +66,6 @@ namespace CMS_UI
             //{
             //    Console.WriteLine("Failed Updating Appointment");
             //}
-
-
             //List<DoctorSchedule> scheds = new List<DoctorSchedule>
             //{
             //    new DoctorSchedule
@@ -115,29 +114,55 @@ namespace CMS_UI
             //    item.ScheduleID = 0;
             //}
             //await UpdateDoctorSchedule(scheds, ct.Token);
-
-            var doct = new Doctor
-            {
-                DoctorID = 14,
-                PersonID = 25,
-                SpecialtyID = 1,
-                LicenseNumber = "Doctor",
-                HireDate = new DateTime(2099, 7, 15),
-                IsActive = true
-            };
-            //await GetdoctorByID(5, ct.Token);
-
-            //await GetdoctorByLicenseNumber("564651", ct.Token);
-            //await IsDoctorExistsByLicenseNumber("564651", ct.Token);
-            //await GetAllDoctors(ct.Token);
-
-            //await AddNewDoctor(doct, ct.Token);
-            //await UpdateDoctor(doct, ct.Token);
-            await DeleteDoctor(doct.DoctorID, ct.Token);
+            //var doct = new Doctor
+            //{
+            //    DoctorID = 14,
+            //    PersonID = 25,
+            //    SpecialtyID = 1,
+            //    LicenseNumber = "Doctor",
+            //    HireDate = new DateTime(2099, 7, 15),
+            //    IsActive = true
+            //};
+            ////await GetdoctorByID(5, ct.Token);
+            ////await GetdoctorByLicenseNumber("564651", ct.Token);
+            ////await IsDoctorExistsByLicenseNumber("564651", ct.Token);
+            ////await GetAllDoctors(ct.Token)
+            ////await AddNewDoctor(doct, ct.Token);
+            ////await UpdateDoctor(doct, ct.Token);
+            //await DeleteDoctor(doct.DoctorID, ct.Token);
+            //await GetAllRoles(ct.Token);
+            //await GetRoleByID(6, ct.Token);
         }
 
 
+        public static async Task GetRoleByID(int id, CancellationToken ct)
+        {
+            using var scope = Provider.CreateScope();
+            var roleServices = scope.ServiceProvider.GetRequiredService<RoleServices>();
+            Role role = await roleServices.GetRoleByID(id, ct);
+            if(role!=null)
+            {
+                Console.WriteLine($"Role ID: {role.RoleID}, Role Name: {role.RoleName}");
+            }
+            else
+            {
+                Console.WriteLine($"No Role With This ID: {id} Was Found");
+            }
+            Console.WriteLine("-----------------------------------------------------------\n");
 
+        }
+        public static async Task GetAllRoles(CancellationToken ct)
+        {
+            using var scope = Provider.CreateScope();
+            var roleServices = scope.ServiceProvider.GetRequiredService<RoleServices>();
+
+            List<Role> roles = await roleServices.GetAllRoles(ct);
+            foreach(Role r in roles)
+            {
+                Console.WriteLine($"Role ID: {r.RoleID}, Role Name: {r.RoleName}");
+                Console.WriteLine("-----------------------------------------------------------\n");
+            }
+        }
         public static async Task GetdoctorByID(int id, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
@@ -238,9 +263,6 @@ namespace CMS_UI
             }
 
         }
-        
-        
-        
         public static async Task AddDoctorSchedule(List<DoctorSchedule> scheds, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
