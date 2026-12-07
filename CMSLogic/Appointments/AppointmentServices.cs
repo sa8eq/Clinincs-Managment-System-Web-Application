@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 
 namespace CMSLogic.Appointments
 {
-    public class AppointmentService
+    public class AppointmentServices
     {
         private readonly AppointmentRepo _repo;
         private readonly clsConsoleLogger _logger;
 
-        public AppointmentService(AppointmentRepo repo, clsConsoleLogger logger)
+        public AppointmentServices(AppointmentRepo repo, clsConsoleLogger logger)
         {
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));

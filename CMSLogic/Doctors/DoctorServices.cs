@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 
 namespace CMSLogic.Doctors
 {
-    public class DoctorService
+    public class DoctorServices
     {
         private readonly DoctorRepo _repo;
         private readonly clsConsoleLogger _logger;
 
-        public DoctorService(DoctorRepo repo, clsConsoleLogger logger)
+        public DoctorServices(DoctorRepo repo, clsConsoleLogger logger)
         {
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));

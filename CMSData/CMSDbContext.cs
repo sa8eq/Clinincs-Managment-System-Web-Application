@@ -19,7 +19,7 @@ namespace CMSData
         public DbSet<MedicalService> MedicalServices { get; set; }
         public DbSet<Medicine> Medicines { get; set; }
         public DbSet<Patient> Patients { get; set; }
-        public DbSet<Person> People { get; set; }
+        public DbSet<Person> Persons { get; set; }
         public DbSet<Prescription> Prescriptions { get; set; }
         public DbSet<PrescriptionDetail> PrescriptionDetails { get; set; }
         public DbSet<Role> Roles { get; set; }

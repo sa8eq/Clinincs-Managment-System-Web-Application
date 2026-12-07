@@ -1,0 +1,205 @@
+﻿using CMSEntities;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace CMSData.Repos.Persons
+{
+    public class PersonRepo
+    {
+        private readonly CMSDbContext _dbcontext;
+        private readonly clsConsoleLogger _logger;
+
+        public PersonRepo(CMSDbContext dbcontext, clsConsoleLogger logger)
+        {
+            _dbcontext = dbcontext;
+            _logger = logger;
+        }
+
+        public async Task<Person?> GetPersonByID(int personID, CancellationToken ct = default)
+        {
+            if (personID <= 0)
+            {
+                return null;
+            }
+            try
+            {
+
+                return await _dbcontext.Persons.AsNoTracking().FirstOrDefaultAsync(i=>i.PersonID == personID, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.GetPersonByID(PersonID = {personID}) Failed");
+                return null;
+            }
+        }
+        public async Task<int> AddNewPerson(Person person, CancellationToken ct = default)
+        {
+            if(person==null)
+            {
+                return -1;
+            }
+            try
+            {
+                await _dbcontext.Persons.AddAsync(person, ct);
+                int affectedRows = await _dbcontext.SaveChangesAsync(ct);
+
+                if (affectedRows <= 0)
+                {
+                    return -1;
+                }
+
+                return person.PersonID;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.AddNewPerson(PersonID = {person?.PersonID}) Failed");
+                return -1;
+            }
+        }
+        
+        public async Task<bool> UpdatePerson(Person person, CancellationToken ct = default)
+        {
+            if(person==null || person.PersonID <=0)
+            {
+                return false;
+            }
+            try
+            {
+                if(_dbcontext.Entry(person).State == EntityState.Detached)
+                {
+                    _dbcontext.Persons.Update(person);
+                }
+                int rowsAffected = await _dbcontext.SaveChangesAsync(ct);
+                return rowsAffected > 0;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.UpdatePerson(PersonID = {person?.PersonID}) Failed");
+                return false;
+            }
+        }
+        public async Task<bool> DeletePerson(int personID, CancellationToken ct = default)
+        {
+            if(personID<=0)
+            {
+                return false;
+            }
+            try
+            {
+                int effectedRows = await _dbcontext.Persons.Where(p => p.PersonID == personID).ExecuteDeleteAsync(ct);
+                return effectedRows > 0;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.DeletePerson(PersonID = {personID}) Failed");
+                return false;
+            }
+        }
+        public async Task<List<Person>?> GetAllPersons(CancellationToken ct = default)
+        {
+            try
+            {
+                return await _dbcontext.Persons.AsNoTracking().ToListAsync(ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, "PersonRepo.GetAllPersons Failed");
+                return null;
+            }
+        }
+        public async Task<Person?> GetPersonByEmail(string email, CancellationToken ct = default)
+        {
+            if(string.IsNullOrWhiteSpace(email))
+            {
+                return null;
+            }
+
+            try
+            {
+                return await _dbcontext.Persons.AsNoTracking().FirstOrDefaultAsync(p=>p.Email==email, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.GetPersonByEmail(Email = '{email}') Failed");
+                return null;
+            }
+        }
+        public async Task<bool> IsPersonExistsByEmail(string email, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return false;
+            }
+
+            try
+            {
+                string cleanEmail = email.Trim();
+                return await _dbcontext.Persons
+                    .AsNoTracking()
+                    .AnyAsync(p => p.Email == cleanEmail, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.IsPersonExistsByEmail(Email = '{email}') Failed");
+                return false;
+            }
+        }
+        public async Task<bool> IsPersonExistsByPhone(string phone, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                return false;
+            }
+
+            try
+            {
+                string cleanPhone = phone.Trim();
+                return await _dbcontext.Persons
+                    .AsNoTracking()
+                    .AnyAsync(p => p.Phone == cleanPhone, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogToConsole(ex, $"PersonRepo.IsPersonExistsByPhone(Phone = '{phone}') Failed");
+                return false;
+            }
+        }
+    }
+}

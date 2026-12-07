@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 
 namespace CMSLogic.DoctorSchedules
 {
-    public class DoctorScheduleService
+    public class DoctorScheduleServices
     {
         private readonly DoctorScheduleRepo _repo;
         private readonly clsConsoleLogger _logger;
 
-        public DoctorScheduleService(DoctorScheduleRepo repo, clsConsoleLogger logger)
+        public DoctorScheduleServices(DoctorScheduleRepo repo, clsConsoleLogger logger)
         {
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));

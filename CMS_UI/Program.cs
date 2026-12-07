@@ -6,6 +6,7 @@ using CMSLogic;
 using CMSLogic.Appointments;
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
+using CMSLogic.Persons;
 using CMSLogic.Roles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -132,8 +133,167 @@ namespace CMS_UI
             //await DeleteDoctor(doct.DoctorID, ct.Token);
             //await GetAllRoles(ct.Token);
             //await GetRoleByID(6, ct.Token);
-        }
 
+
+            await GetPeronsByID(4, ct.Token);
+            await GetAllPersons(ct.Token);
+            await IsPersonExistByEmail("sadeq88888888@gmail.com", ct.Token);
+            await IsPersonExistByPhone("0552696357", ct.Token);
+            await GetPersonByEmail("sadeq88888888@gmail.com", ct.Token);
+
+            //Person p = new Person
+            //{
+            //    PersonID = 29,
+            //    FirstName = "Updated",
+            //    SecondName = "From",
+            //    ThirdName = "Program",
+            //    LastName = ".cs",
+            //    Phone = "0000000000",
+            //    Email = "updatedEmail",
+            //    Address = "Secret",
+            //    Gender = 0,
+            //    DateOfBirth = new DateTime(1995, 5, 15),
+            //    CreatedAt = new DateTime(2000, 1, 1)
+            //};
+            ////await AddNewPerson(p, ct.Token);
+            //await UpdatePerson(p, ct.Token);
+            await DeletePerson(29, ct.Token);
+        }
+        public static async Task GetPeronsByID(int personID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+            Person per = await personsServices.GetPersonByID(personID, ct);
+            if(per!=null)
+            {
+                Console.WriteLine($"PersonID: {per.PersonID}, Full Name: {per.FirstName + " " + per.SecondName + " " + per.ThirdName + " " + per.LastName}, Gender: {(per.Gender==0? "Female" : "Male")}, Date Of Birth: {per.DateOfBirth.ToShortDateString()}, Phone: {per.Phone}, Email: {per.Email}, Address: {per.Address}, CreatedAt: {per.CreatedAt.ToShortDateString()}");
+            }
+            else
+            {
+                Console.WriteLine($"There No Person With The ID: {personID} Was Found");
+            }
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+        }
+        public static async Task GetAllPersons(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+            List<Person> list = await personsServices.GetAllPersons(ct);
+            foreach(Person per in list)
+            {
+                Console.WriteLine($"PersonID: {per.PersonID}, Full Name: {per.FirstName + " " + per.SecondName + " " + per.ThirdName + " " + per.LastName}, Gender: {(per.Gender == 0 ? "Female" : "Male")}, Date Of Birth: {per.DateOfBirth.ToShortDateString()}, Phone: {per.Phone}, Email: {per.Email}, Address: {per.Address}, CreatedAt: {per.CreatedAt.ToShortDateString()}");
+
+            }
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+        }
+        public static async Task IsPersonExistByEmail(string email, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+            bool isExist = await personsServices.IsPersonExistsByEmail(email, ct);
+            if (isExist)
+            {
+                Console.WriteLine($"Yes a person with a Email: {email} Exist");
+            }
+            else
+            {
+                Console.WriteLine($"No a person with a Email: {email} Does Not Exist");
+            }
+
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+        }
+        public static async Task IsPersonExistByPhone(string phone, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+
+            bool isExist = await personsServices.IsPersonExistsByPhone(phone, ct);
+            if (isExist)
+            {
+                Console.WriteLine($"Yes a person with a Phone: {phone} Exist");
+            }
+            else
+            {
+                Console.WriteLine($"No a person with a Phone: {phone} Does Not Exist");
+            }
+
+
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+
+        }
+        public static async Task GetPersonByEmail(string email, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+
+            Person per = await personsServices.GetPersonByEmail(email, ct);
+            if (per != null)
+            {
+                Console.WriteLine($"PersonID: {per.PersonID}, Full Name: {per.FirstName + " " + per.SecondName + " " + per.ThirdName + " " + per.LastName}, Gender: {(per.Gender == 0 ? "Female" : "Male")}, Date Of Birth: {per.DateOfBirth.ToShortDateString()}, Phone: {per.Phone}, Email: {per.Email}, Address: {per.Address}, CreatedAt: {per.CreatedAt.ToShortDateString()}");
+            }
+            else
+            {
+                Console.WriteLine($"There No Person With The Email: {email} Was Found");
+            }
+
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+        }
+        public static async Task AddNewPerson(Person person, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+            int NewPersonID = await personsServices.AddNewPerson(person, ct);
+            if(NewPersonID>0)
+            {
+                Console.WriteLine($"New Person Has Been Added Successfully With ID: {NewPersonID}");
+            }
+            else
+            {
+                Console.WriteLine("Failed Adding New Person");
+            }
+
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+        }
+        public static async Task UpdatePerson(Person person, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+            bool updated =  await personsServices.UpdatePerson(person, ct);
+            if(updated)
+            {
+                Console.WriteLine($"Person With ID: {person.PersonID} Has Been Updated Successfully");
+            }
+            else
+            {
+                Console.WriteLine($"Failed Updating Person With ID: {person.PersonID}");
+            }
+
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+        }
+        public static async Task DeletePerson(int personID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var personsServices = scope.ServiceProvider.GetRequiredService<PersonServices>();
+            bool deleted = await personsServices.DeletePerson(personID, ct);
+            if(deleted)
+            {
+                Console.WriteLine($"Person With ID: {personID} Has Been Successfully Deleted");
+            }
+            else
+            {
+                Console.WriteLine($"Failed Deleting Person With ID: {personID}");
+            }
+            Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
+
+        }
+       
+   
 
         public static async Task GetRoleByID(int id, CancellationToken ct)
         {
@@ -166,7 +326,7 @@ namespace CMS_UI
         public static async Task GetdoctorByID(int id, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             Doctor doct = await docServices.GetDoctorByID(id, ct);
             if(doct!=null)
             {
@@ -178,7 +338,7 @@ namespace CMS_UI
         public static async Task GetdoctorByLicenseNumber(string licenseNumber, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             Doctor doct = await docServices.GetDoctorByLicenseNumber(licenseNumber, ct);
             if (doct != null)
             {
@@ -189,7 +349,7 @@ namespace CMS_UI
         public static async Task IsDoctorExistsByLicenseNumber(string licenseNumber, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             bool IsExist = await docServices.IsDoctorExistsByLicenseNumber(licenseNumber, ct);
             if (IsExist)
             {
@@ -204,7 +364,7 @@ namespace CMS_UI
         public static async Task GetAllDoctors(CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             List<DoctorsListDTO> docs = await docServices.GetAllDoctors(ct);
             foreach(DoctorsListDTO d in docs)
             {
@@ -215,7 +375,7 @@ namespace CMS_UI
         public static async Task AddNewDoctor(Doctor newDoctor, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             int newDocID = await docServices.AddNewDoctor(newDoctor, ct);
             
             if(newDocID==-1)
@@ -237,7 +397,7 @@ namespace CMS_UI
         public static async Task UpdateDoctor(Doctor doc, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             bool updated = await docServices.UpdateDoctor(doc, ct);
             if(updated)
             {
@@ -251,7 +411,7 @@ namespace CMS_UI
         public static async Task DeleteDoctor(int id, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var docServices = scope.ServiceProvider.GetRequiredService<DoctorService>();
+            var docServices = scope.ServiceProvider.GetRequiredService<DoctorServices>();
             bool deleted = await docServices.DeleteDoctor(id, ct);
             if(deleted)
             {
@@ -266,7 +426,7 @@ namespace CMS_UI
         public static async Task AddDoctorSchedule(List<DoctorSchedule> scheds, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleServices>();
             List<int> ids = await schedServs.AddDoctorScheduleAsync(scheds, ct);
             foreach(int i in ids)
             {
@@ -277,7 +437,7 @@ namespace CMS_UI
         public static async Task UpdateDoctorSchedule(List<DoctorSchedule> sched, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleServices>();
             List<int> ids = await schedServs.UpdateDoctorScheduleAsync(sched, ct);
             foreach (int i in ids)
             {
@@ -287,7 +447,7 @@ namespace CMS_UI
         public static async Task DeleteDoctorSchedule(int doctorID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleServices>();
             bool deleted = await schedServs.DeleteDoctorSchedulesByDoctorIDAsync(doctorID, ct);
             if(deleted)
             {
@@ -298,7 +458,7 @@ namespace CMS_UI
         public static async Task GetDoctorScheduleByDoctorID(int doctorID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleService>();
+            var schedServs = scope.ServiceProvider.GetRequiredService<DoctorScheduleServices>();
             List<DoctorSchedule> sched = await schedServs.GetDoctorScheduleByDoctorIDAsync(doctorID, ct); 
             foreach(var s in sched)
             {
@@ -309,7 +469,7 @@ namespace CMS_UI
         public static async Task PrintBookedSlots(int doctorID,DateTime appointmentDate,CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentServices>();
 
 
             List<string> bookedSlots = await aptService.GetBookedSlotsForDoctor(doctorID, appointmentDate, ct);
@@ -331,7 +491,7 @@ namespace CMS_UI
         {
   
             using var scope = Provider.CreateScope();
-            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentServices>();
 
             var existing = await aptService.GetAppointmentByID(appointmentID, ct);
             if (existing == null)
@@ -350,7 +510,7 @@ namespace CMS_UI
         public static async Task<int> AddAppointment(Appointment app, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentServices>();
             int newID = await aptService.AddNewAppointment(app, ct);
             Console.WriteLine($"New AppointmentID returned: {newID}");
             return newID;
@@ -358,14 +518,14 @@ namespace CMS_UI
         public static async Task<bool> CheckAptConflict(int doctorID, DateTime appointmentDate, int excludeAppointmentID = -1, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentServices>();
             bool hasConflict = await aptService.CheckAppointmentConflict(doctorID, appointmentDate, excludeAppointmentID, ct);
             return hasConflict;
         }
         public static async Task GetAppointmentByID(int id, CancellationToken ct)
         {
             using var scope = Provider.CreateScope();
-            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentServices>();
             Appointment a = await aptService.GetAppointmentByID(id, ct);
             if(a==null)
             {
@@ -378,7 +538,7 @@ namespace CMS_UI
         public static async Task GetAllAppointments(CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
-            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentService>();
+            var aptService = scope.ServiceProvider.GetRequiredService<AppointmentServices>();
             List<AppointmentListItem> appointments = await aptService.GetAllAppointments(ct);
 
             Console.WriteLine($"Total appointments: {appointments.Count}");
