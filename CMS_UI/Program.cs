@@ -6,14 +6,17 @@ using CMSLogic;
 using CMSLogic.Appointments;
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
+using CMSLogic.InsuranceCompany;
 using CMSLogic.Persons;
 using CMSLogic.Roles;
+using CMSLogic.Specialty;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace CMS_UI
 {
@@ -28,137 +31,236 @@ namespace CMS_UI
             IConfiguration configuration = BuildConfiguration();
             string connectionString = GetRequiredConnectionString(configuration);
             Provider = BuildServiceProvider(connectionString, isDevelopment: true);
-
-            //await GetAllAppointments(ct.Token);
-            //Console.WriteLine("----------------------------------------------------------\n");
-            //await GetAppointmentByID(47, ct.Token);
-            //Console.WriteLine("----------------------------------------------------------\n");
-            //int doctorID = 5;
-            //DateTime date = new DateTime(2026, 7, 27, 14, 20, 0);
-            //bool hasConflict = await CheckAptConflict(doctorID, date, -1, ct.Token);
-            //if (hasConflict)
-            //{
-            //    Console.WriteLine("There Is A Previous Appoitnment In The Same Time");
-            //}
-            //else
-            //{
-            //    Console.WriteLine("There Is No Previous Appoitnment In The Same Time, You Can Book The Appoitnemtn At The Chosen Time");
-            //}
-            //Console.WriteLine("----------------------------------------------------------\n");
-            //await PrintBookedSlots(6, new DateTime(2026, 7, 28), ct.Token);
-            //Console.WriteLine("----------------------------------------------------------\n");
-            //var newAppointment = new Appointment
-            //{
-            //    PatientID = 4,
-            //    DoctorID = 6,
-            //    UserID = 2,
-            //    ServiceID = 6,
-            //    AppointmentDate = new DateTime(2026, 10, 28, 12, 30, 0),
-            //    Status = enStatus.Pending.ToString()
-            //};
-            //await AddAppointment(newAppointment, ct.Token);
-            //Console.WriteLine("----------------------------------------------------------\n");
-            //bool IsUpdated = await UpdateAppointment(49);
-            //if (IsUpdated)
-            //{
-            //    Console.WriteLine("Appointment Has Successfully Updated");
-            //}
-            //else
-            //{
-            //    Console.WriteLine("Failed Updating Appointment");
-            //}
-            //List<DoctorSchedule> scheds = new List<DoctorSchedule>
-            //{
-            //    new DoctorSchedule
-            //    {
-            //        DoctorID = 5,
-            //        DayOfWeek = 1,
-            //        StartTime = new TimeSpan(9, 0,0),
-            //        EndTime = new TimeSpan(17, 0,0)
-            //    },
-            //    new DoctorSchedule
-            //    {
-            //        DoctorID = 5,
-            //        DayOfWeek = 2,
-            //        StartTime = new TimeSpan(10, 0,0),
-            //        EndTime = new TimeSpan(16, 0,0)
-            //    },
-            //    new DoctorSchedule
-            //    {
-            //        DoctorID = 5,
-            //        DayOfWeek = 3,
-            //        StartTime = new TimeSpan(9, 30,0),
-            //        EndTime = new TimeSpan(15, 30,0)
-            //    }
-            //};
-            //await AddDoctorSchedule(scheds, ct.Token);
-            //await GetDoctorScheduleByDoctorID(5, ct.Token);
-            //await DeleteDoctorSchedule(5, ct.Token);
-            //await UpdateDoctorSchedule(scheds, ct.Token);
-            //foreach (var item in scheds)
-            //{
-            //    item.ScheduleID = 0;
-            //}
-            //await UpdateDoctorSchedule(scheds, ct.Token);
-            //foreach (var item in scheds)
-            //{
-            //    item.ScheduleID = 0;
-            //}
-            //await UpdateDoctorSchedule(scheds, ct.Token);
-            //foreach (var item in scheds)
-            //{
-            //    item.ScheduleID = 0;
-            //}
-            //await UpdateDoctorSchedule(scheds, ct.Token);
-            //foreach (var item in scheds)
-            //{
-            //    item.ScheduleID = 0;
-            //}
-            //await UpdateDoctorSchedule(scheds, ct.Token);
-            //var doct = new Doctor
-            //{
-            //    DoctorID = 14,
-            //    PersonID = 25,
-            //    SpecialtyID = 1,
-            //    LicenseNumber = "Doctor",
-            //    HireDate = new DateTime(2099, 7, 15),
-            //    IsActive = true
-            //};
-            ////await GetdoctorByID(5, ct.Token);
-            ////await GetdoctorByLicenseNumber("564651", ct.Token);
-            ////await IsDoctorExistsByLicenseNumber("564651", ct.Token);
-            ////await GetAllDoctors(ct.Token)
-            ////await AddNewDoctor(doct, ct.Token);
-            ////await UpdateDoctor(doct, ct.Token);
-            //await DeleteDoctor(doct.DoctorID, ct.Token);
-            //await GetAllRoles(ct.Token);
-            //await GetRoleByID(6, ct.Token);
-
-
-            await GetPeronsByID(4, ct.Token);
-            await GetAllPersons(ct.Token);
-            await IsPersonExistByEmail("sadeq88888888@gmail.com", ct.Token);
-            await IsPersonExistByPhone("0552696357", ct.Token);
-            await GetPersonByEmail("sadeq88888888@gmail.com", ct.Token);
-
-            //Person p = new Person
-            //{
-            //    PersonID = 29,
-            //    FirstName = "Updated",
-            //    SecondName = "From",
-            //    ThirdName = "Program",
-            //    LastName = ".cs",
-            //    Phone = "0000000000",
-            //    Email = "updatedEmail",
-            //    Address = "Secret",
-            //    Gender = 0,
-            //    DateOfBirth = new DateTime(1995, 5, 15),
-            //    CreatedAt = new DateTime(2000, 1, 1)
-            //};
-            ////await AddNewPerson(p, ct.Token);
-            //await UpdatePerson(p, ct.Token);
-            await DeletePerson(29, ct.Token);
         }
+
+        public static async Task GetAllInsuranceCompanies(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+
+            List<InsuranceCompany>? coms = await companyServices.GetAllInsuranceCompanies(ct);
+            if (coms != null && coms.Count > 0)
+            {
+                foreach (InsuranceCompany com in coms)
+                {
+                    Console.WriteLine($"Insurance Company ID: {com.InsuranceCompanyID}, Company Name: {com.CompanyName}, Phone Number: {com.ContactPhone}, Email: {com.ContactEmail}, Coverage Percentage: {com.CoveragePercentage}");
+                }
+            }
+            else
+            {
+                Console.WriteLine("No Insurance Companies Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task GetAllInsuranceCompanyByID(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+            InsuranceCompany? com = await companyServices.GetInsuranceCompanyByID(id, ct);
+            if (com != null)
+            {
+                Console.WriteLine($"Insurance Company ID: {com.InsuranceCompanyID}, Company Name: {com.CompanyName}, Phone Number: {com.ContactPhone}, Email: {com.ContactEmail}, Coverage Percentage: {com.CoveragePercentage}");
+            }
+            else
+            {
+                Console.WriteLine($"No Insurance Company With This ID: {id} Was Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task AddInsuranceCompany(CMSEntities.InsuranceCompany company, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+
+            int newID = await companyServices.AddNewInsuranceCompany(company, ct);
+            if (newID > 0)
+            {
+                Console.WriteLine($"Insurance Company Added Successfully With ID: {newID}");
+            }
+            else
+            {
+                Console.WriteLine("Failed To Add Insurance Company");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task UpdateInsuranceCompany(CMSEntities.InsuranceCompany company, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+
+            bool isUpdated = await companyServices.UpdateInsuranceCompany(company, ct);
+            if (isUpdated)
+            {
+                Console.WriteLine($"Insurance Company With ID: {company?.InsuranceCompanyID} Updated Successfully");
+            }
+            else
+            {
+                Console.WriteLine($"Failed To Update Insurance Company With ID: {company?.InsuranceCompanyID}");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task DeleteInsuranceCompany(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+
+            bool isDeleted = await companyServices.DeleteInsuranceCompany(id, ct);
+            if (isDeleted)
+            {
+                Console.WriteLine($"Insurance Company With ID: {id} Deleted Successfully");
+            }
+            else
+            {
+                Console.WriteLine($"Failed To Delete Insurance Company With ID: {id}");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task GetInsuranceCompaanyByName(string name, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+            InsuranceCompany? com = await companyServices.GetInsuranceCompanyByName(name, ct);
+            if (com != null)
+            {
+                Console.WriteLine($"Insurance Company ID: {com.InsuranceCompanyID}, Company Name: {com.CompanyName}, Phone Number: {com.ContactPhone}, Email: {com.ContactEmail}, Coverage Percentage: {com.CoveragePercentage}");
+            }
+            else
+            {
+                Console.WriteLine($"No Insurance Company With This Name: {name} Was Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task IsInsuranceCompanyExistsByName(string name, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+            bool existByName = await companyServices.IsInsuranceCompanyExistsByName(name, ct);
+            if (existByName)
+            {
+                Console.WriteLine($"Yes Company With This Name {name} Was Found");
+            }
+            else
+            {
+                Console.WriteLine($"No Company With This Name {name} Was Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task IsInsuranceCompanyExistsByEmail(string email, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+            bool existByEmail = await companyServices.IsInsuranceCompanyExistsByEmail(email, ct);
+            if (existByEmail)
+            {
+                Console.WriteLine($"Yes Company With This Email {email} Was Found");
+            }
+            else
+            {
+                Console.WriteLine($"No Company With This Email {email} Was Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task IsInsuranceCompanyExistsByPhone(string phone, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var companyServices = scope.ServiceProvider.GetRequiredService<InsuranceCompanyServices>();
+            bool existByPhone = await companyServices.IsInsuranceCompanyExistsByPhone(phone, ct);
+            if (existByPhone)
+            {
+                Console.WriteLine($"Yes Company With This {phone} Was Found");
+            }
+            else
+            {
+                Console.WriteLine($"No Company With This Name {phone} Was Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task GetAllSpecialties(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var specServices = scope.ServiceProvider.GetRequiredService<SpecialtyServices>();
+            List<Specialty>? specs = await specServices.GetAllSpecialties(ct);
+            if (specs != null && specs.Count > 0)
+            {
+                foreach (Specialty spec in specs)
+                {
+                    Console.WriteLine($"Specialty ID: {spec.SpecialtyID}, Specialty Name: {spec.SpecialtyName}, Specialty Description: {spec.Description}");
+                }
+            }
+            else
+            {
+                Console.WriteLine("No Specialties Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task AddNewSpecialty(Specialty sepc, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var specServices = scope.ServiceProvider.GetRequiredService<SpecialtyServices>();
+
+            int newID = await specServices.AddNewSpecialty(sepc, ct);
+            if (newID > 0)
+            {
+                Console.WriteLine($"Specialty Added Successfully With ID: {newID}");
+            }
+            else
+            {
+                Console.WriteLine("Failed To Add Specialty");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task UpdateSpecialty(Specialty sepc, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var specServices = scope.ServiceProvider.GetRequiredService<SpecialtyServices>();
+
+            bool isUpdated = await specServices.UpdateSpecialty(sepc, ct);
+            if (isUpdated)
+            {
+                Console.WriteLine($"Specialty With ID: {sepc?.SpecialtyID} Updated Successfully");
+            }
+            else
+            {
+                Console.WriteLine($"Failed To Update Specialty With ID: {sepc?.SpecialtyID}");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task DeleteSpecialy(int specID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var specServices = scope.ServiceProvider.GetRequiredService<SpecialtyServices>();
+
+            
+            bool isDeleted = await specServices.DeleteSpecialty(specID, ct);
+            if (isDeleted)
+            {
+                Console.WriteLine($"Specialty With ID: {specID} Deleted Successfully");
+            }
+            else
+            {
+                Console.WriteLine($"Failed To Delete Specialty With ID: {specID}");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+        public static async Task GetSpecialtyByID(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var specServices = scope.ServiceProvider.GetRequiredService<SpecialtyServices>();
+
+            Specialty? spec = await specServices.GetSpecialtyByID(id, ct);
+            if (spec != null)
+            {
+                Console.WriteLine($"Specialty ID: {spec.SpecialtyID}, Specialty Name: {spec.SpecialtyName}, Specialty Description: {spec.Description}");
+            }
+            else
+            {
+                Console.WriteLine($"No Specialty With This ID: {id} Was Found");
+            }
+            Console.WriteLine("---------------------------------------------------------------------------------------");
+        }
+
         public static async Task GetPeronsByID(int personID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
@@ -292,9 +394,6 @@ namespace CMS_UI
             Console.WriteLine("-----------------------------------------------------------------------------------------------------\n\n");
 
         }
-       
-   
-
         public static async Task GetRoleByID(int id, CancellationToken ct)
         {
             using var scope = Provider.CreateScope();
