@@ -79,13 +79,17 @@ namespace CMSData.Repos.Doctors
 
             try
             {
-                if (_dbcontext.Entry(doc).State == EntityState.Detached)
+                var ndoc = await _dbcontext.Doctors.FirstOrDefaultAsync(d => d.DoctorID == doc.DoctorID, ct);
+                if(ndoc==null)
                 {
-                    _dbcontext.Doctors.Update(doc);
+                    return false;
                 }
+                ndoc.SpecialtyID = doc.SpecialtyID;
+                ndoc.LicenseNumber = doc.LicenseNumber;
+                ndoc.IsActive = doc.IsActive;
 
-                int rowsAffected = await _dbcontext.SaveChangesAsync(ct);
-                return rowsAffected > 0;
+                return await _dbcontext.SaveChangesAsync(ct) > 0;
+
             }
             catch (OperationCanceledException)
             {

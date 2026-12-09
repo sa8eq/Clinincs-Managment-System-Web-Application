@@ -6,8 +6,7 @@ namespace CMSData
 {
     public static class clsPatientsData
     {
-        public static bool GetPatientByID(int PatientID, ref int PersonID, ref string BloodType,
-                                          ref int? InsuranceCompanyID, ref string InsurancePolicyNumber, ref string EmergencyContactPhone)
+        public static bool GetPatientByID(int PatientID, ref int PersonID, ref string BloodType, ref int? InsuranceCompanyID, ref string InsurancePolicyNumber, ref string EmergencyContactPhone)
         {
             bool isFound = false;
 
@@ -45,7 +44,6 @@ namespace CMSData
 
             return isFound;
         }
-
         public static int AddNewPatient(int PersonID, string BloodType, int? InsuranceCompanyID, string InsurancePolicyNumber, string EmergencyContactPhone)
         {
             int PatientID = -1;
@@ -82,7 +80,6 @@ namespace CMSData
 
             return PatientID;
         }
-
         public static bool UpdatePatient(int PatientID, int PersonID, string BloodType, int? InsuranceCompanyID, string InsurancePolicyNumber, string EmergencyContactPhone)
         {
             int rowsAffected = 0;
@@ -115,7 +112,6 @@ namespace CMSData
 
             return (rowsAffected > 0);
         }
-
         public static bool DeletePatient(int PatientID)
         {
             int rowsAffected = 0;
@@ -141,7 +137,6 @@ namespace CMSData
 
             return (rowsAffected > 0);
         }
-
         public static DataTable GetAllPatients()
         {
             DataTable dt = new DataTable();
@@ -172,13 +167,7 @@ namespace CMSData
 
             return dt;
         }
-
-        public static bool GetPatientByPersonID(int PersonID,
-                                        ref int PatientID,
-                                        ref string BloodType,
-                                        ref int? InsuranceCompanyID,
-                                        ref string InsurancePolicyNumber,
-                                        ref string EmergencyContactPhone)
+        public static bool GetPatientByPersonID(int PersonID, ref int PatientID, ref string BloodType, ref int? InsuranceCompanyID, ref string InsurancePolicyNumber, ref string EmergencyContactPhone)
         {
             bool IsFound = false;
 
@@ -216,13 +205,7 @@ namespace CMSData
 
             return IsFound;
         }
-
-        public static bool GetPatientByInsurancePolicyNumber(string InsurancePolicyNumber,
-                                                     ref int PatientID,
-                                                     ref int PersonID,
-                                                     ref string BloodType,
-                                                     ref int? InsuranceCompanyID,
-                                                     ref string EmergencyContactPhone)
+        public static bool GetPatientByInsurancePolicyNumber(string InsurancePolicyNumber, ref int PatientID, ref int PersonID, ref string BloodType, ref int? InsuranceCompanyID, ref string EmergencyContactPhone)
         {
             bool IsFound = false;
 
@@ -260,7 +243,6 @@ namespace CMSData
 
             return IsFound;
         }
-
         public static bool IsPatientExistsByPersonID(int PersonID)
         {
             bool IsFound = false;
@@ -290,7 +272,6 @@ namespace CMSData
 
             return IsFound;
         }
-
         public static bool IsPatientExistsByInsurancePolicyNumber(string InsurancePolicyNumber)
         {
             bool IsFound = false;

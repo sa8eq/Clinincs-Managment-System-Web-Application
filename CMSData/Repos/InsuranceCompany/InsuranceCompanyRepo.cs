@@ -66,18 +66,26 @@ namespace CMSData.Repos.InsuranceCompany
         }
         public async Task<bool> UpdateInsuranceCompany(CMSEntities.InsuranceCompany company, CancellationToken ct = default)
         {
-            if (company == null || company.InsuranceCompanyID <=0)
+            if (company == null || company.InsuranceCompanyID <= 0)
             {
                 return false;
             }
+
             try
             {
-                if (_dbcontext.Entry(company).State == EntityState.Detached)
+                var existing = await _dbcontext.InsuranceCompanies
+                    .FirstOrDefaultAsync(c => c.InsuranceCompanyID == company.InsuranceCompanyID, ct);
+
+                if (existing == null)
                 {
-                    _dbcontext.InsuranceCompanies.Update(company);
+                    return false;
                 }
-                int rowsEffected = await _dbcontext.SaveChangesAsync(ct);
-                return rowsEffected > 0;
+
+                existing.ContactPhone = company.ContactPhone;
+                existing.ContactEmail = company.ContactEmail;
+                existing.CoveragePercentage = company.CoveragePercentage;
+
+                return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
             catch (OperationCanceledException)
             {

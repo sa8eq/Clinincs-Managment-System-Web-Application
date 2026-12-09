@@ -151,6 +151,10 @@ namespace CMSData.Repos.Appointments
 
         public async Task<bool> UpdateAppointment(Appointment appointment, CancellationToken ct = default)
         {
+            if(appointment==null || appointment.AppointmentID <= 0)
+            {
+                return false;
+            }
             try
             {
 

@@ -3,8 +3,10 @@ using CMSData.Repos.Doctors;
 using CMSData.Repos.DoctorSchedules;
 using CMSData.Repos.InsuranceCompany;
 using CMSData.Repos.Persons;
+using CMSData.Repos.Patients;
 using CMSData.Repos.Roles;
 using CMSData.Repos.Specialty;
+using CMSEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -34,6 +36,7 @@ namespace CMSData
             services.AddScoped<PersonRepo>();
             services.AddScoped<SpecialtyRepo>();
             services.AddScoped<InsuranceCompanyRepo>();
+            services.AddScoped<PatientRepo>();
 
             return services;
         }

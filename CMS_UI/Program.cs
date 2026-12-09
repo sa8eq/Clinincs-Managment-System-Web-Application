@@ -1,12 +1,14 @@
 ﻿using CMSData;
 using CMSData.Repos.Appointments;
 using CMSData.Repos.Doctors;
+using CMSData.Repos.Patients;
 using CMSEntities;
 using CMSLogic;
 using CMSLogic.Appointments;
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
 using CMSLogic.InsuranceCompany;
+using CMSLogic.Patients;
 using CMSLogic.Persons;
 using CMSLogic.Roles;
 using CMSLogic.Specialty;
@@ -14,6 +16,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -31,7 +34,180 @@ namespace CMS_UI
             IConfiguration configuration = BuildConfiguration();
             string connectionString = GetRequiredConnectionString(configuration);
             Provider = BuildServiceProvider(connectionString, isDevelopment: true);
+
+     
+            await DeletePatient(9, ct.Token);
         }
+        public static async Task GetPatientByID(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            Patient pat = await patServices.GetPatientByID(id, ct);
+            if(pat!=null)
+            {
+                string fullName = string.Join(" ", new[] {pat.Person?.FirstName, pat.Person?.SecondName, pat.Person?.ThirdName, pat.Person?.LastName}
+                .Where(name => !string.IsNullOrWhiteSpace(name)));
+
+                Console.WriteLine($"Patient ID: {pat.PatientID}, Person ID: {pat.PersonID}, Full Name: {fullName}, Blood Type: {pat.BloodType}, Insurance Company ID: {pat.InsuranceCompanyID?.ToString() ?? "Empty"}, Insurance Policy Number: {pat.InsurancePolicyNumber ?? "Empty"}, Emergency Contact Phone: {pat.EmergencyContactPhone}");
+            }
+            else
+            {
+                Console.WriteLine($"There Is No Patient With ID: {id} Was Found");
+            }
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task GetPatientByInsurancePolicyNumber(string policyNumber, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            Patient? pat = await patServices.GetPatientByInsurancePolicyNumber(policyNumber, ct);
+
+            if (pat != null)
+            {
+                string fullName = string.Join(" ", new[]
+                {
+            pat.Person?.FirstName,
+            pat.Person?.SecondName,
+            pat.Person?.ThirdName,
+            pat.Person?.LastName
+        }.Where(name => !string.IsNullOrWhiteSpace(name)));
+
+                Console.WriteLine($"Patient ID: {pat.PatientID}, Person ID: {pat.PersonID}, Full Name: {fullName}, Blood Type: {pat.BloodType}, Emergency Phone: {pat.EmergencyContactPhone}, Insurance Company ID: {pat.InsuranceCompanyID?.ToString() ?? "Empty"}, Policy Number: {pat.InsurancePolicyNumber ?? "Empty"}");
+            }
+            else
+            {
+                Console.WriteLine($"No patient found with Insurance Policy Number: '{policyNumber}'.");
+            }
+
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task IsPatientExistByPersonID(int personID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            bool exists = await patServices.IsPatientExistsByPersonID(personID, ct);
+
+            Console.WriteLine($"Does patient exist with Person ID {personID}? {(exists ? "Yes" : "No")}");
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task IsPatientExistByPolicyNumber(string policyNumber, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            bool exists = await patServices.IsPatientExistsByInsurancePolicyNumber(policyNumber, ct);
+
+            Console.WriteLine($"Does patient exist with Policy Number '{policyNumber}'? {(exists ? "Yes" : "No")}");
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task GetPatientByPersonID(int personID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            Patient? pat = await patServices.GetPatientByPersonID(personID, ct);
+
+            if (pat != null)
+            {
+                string fullName = string.Join(" ", new[]
+                {
+            pat.Person?.FirstName,
+            pat.Person?.SecondName,
+            pat.Person?.ThirdName,
+            pat.Person?.LastName
+        }.Where(name => !string.IsNullOrWhiteSpace(name)));
+
+                Console.WriteLine($"Patient ID: {pat.PatientID}, Person ID: {pat.PersonID}, Full Name: {fullName}, Blood Type: {pat.BloodType}, Emergency Phone: {pat.EmergencyContactPhone}, Insurance Company ID: {pat.InsuranceCompanyID?.ToString() ?? "Empty"}, Policy Number: {pat.InsurancePolicyNumber ?? "Empty"}");
+            }
+            else
+            {
+                Console.WriteLine($"No patient found with Person ID: {personID}.");
+            }
+
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task GetAllPatient(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            List<PatientListDTO>? patients = await patServices.GetAllPatients(ct);
+
+            if (patients != null && patients.Count > 0)
+            {
+                Console.WriteLine($"Total Patients Found: {patients.Count}");
+                foreach (var item in patients)
+                {
+                    Console.WriteLine($"Patient ID: {item.PatientID}, Full Name: {item.FullName}, Blood Type: {item.BloodType}, Insurance Company: {item.InsuranceCompanyName ?? "Empty"}, Policy Number: {item.InsurancePolicyNumber ?? "Empty"}, Emergency Phone: {item.EmergencyContactPhone}");
+                }
+            }
+            else if (patients != null)
+            {
+                Console.WriteLine("No patients found in the system.");
+            }
+            else
+            {
+                Console.WriteLine("Failed to retrieve patients list. Check console logs for details.");
+            }
+
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+
+        public static async Task AddNewPatient(Patient patient, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+            int newPatientId = await patServices.AddNewPatient(patient, ct);
+
+            if (newPatientId > 0)
+            {
+                Console.WriteLine($"Patient added successfully! New Patient ID: {newPatientId}, Person ID: {patient.PersonID}, Blood Type: {patient.BloodType}, Emergency Phone: {patient.EmergencyContactPhone}, Insurance Company ID: {patient.InsuranceCompanyID?.ToString() ?? "Empty"}, Policy Number: {patient.InsurancePolicyNumber ?? "Empty"}");
+            }
+            else
+            {
+                Console.WriteLine($"Failed to add patient for Person ID: {patient?.PersonID}. Check console logs for details.");
+            }
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task UpdatePatient(Patient patient, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+            bool isUpdated = await patServices.UpdatePatient(patient, ct);
+
+            if (isUpdated)
+            {
+                Console.WriteLine($"Patient updated successfully! Patient ID: {patient.PatientID}, Person ID: {patient.PersonID}, Blood Type: {patient.BloodType}, Emergency Phone: {patient.EmergencyContactPhone}, Insurance Company ID: {patient.InsuranceCompanyID?.ToString() ?? "Empty"}, Policy Number: {patient.InsurancePolicyNumber ?? "Empty"}");
+            }
+            else
+            {
+                Console.WriteLine($"Failed to update patient with ID: {patient?.PatientID}. Check console logs for details.");
+            }
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        public static async Task DeletePatient(int id, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var patServices = scope.ServiceProvider.GetRequiredService<PatientServices>();
+
+            bool isDeleted = await patServices.DeletePatient(id, ct);
+
+            if (isDeleted)
+            {
+                Console.WriteLine($"Patient with ID: {id} deleted successfully.");
+            }
+            else
+            {
+                Console.WriteLine($"Failed to delete patient with ID: {id}. Check console logs for details.");
+            }
+
+            Console.WriteLine("--------------------------------------------------------------------------------");
+        }
+        
+
 
         public static async Task GetAllInsuranceCompanies(CancellationToken ct = default)
         {
@@ -260,7 +436,6 @@ namespace CMS_UI
             }
             Console.WriteLine("---------------------------------------------------------------------------------------");
         }
-
         public static async Task GetPeronsByID(int personID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();

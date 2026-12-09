@@ -78,12 +78,26 @@ namespace CMSData.Repos.Persons
             }
             try
             {
-                if(_dbcontext.Entry(person).State == EntityState.Detached)
+                var existing = await _dbcontext.Persons
+              .FirstOrDefaultAsync(p => p.PersonID == person.PersonID, ct);
+
+                if (existing == null)
                 {
-                    _dbcontext.Persons.Update(person);
+                    return false;
                 }
-                int rowsAffected = await _dbcontext.SaveChangesAsync(ct);
-                return rowsAffected > 0;
+
+                existing.FirstName = person.FirstName;
+                existing.SecondName = person.SecondName;
+                existing.ThirdName = person.ThirdName;
+                existing.LastName = person.LastName;
+                existing.Gender = person.Gender;
+                existing.DateOfBirth = person.DateOfBirth;
+                existing.Phone = person.Phone;
+                existing.Email = person.Email;
+                existing.Address = person.Address;
+
+                return await _dbcontext.SaveChangesAsync(ct) > 0;
+
             }
             catch (OperationCanceledException)
             {

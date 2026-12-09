@@ -69,12 +69,17 @@ namespace CMSData.Repos.Specialty
 
             try
             {
-                if(_dbcontext.Entry(specialty).State == EntityState.Detached)
+                var existing = await _dbcontext.Specialties
+            .FirstOrDefaultAsync(s => s.SpecialtyID == specialty.SpecialtyID, ct);
+
+                if (existing == null)
                 {
-                    _dbcontext.Specialties.Update(specialty);
+                    return false;
                 }
-                int rowsEffected = await _dbcontext.SaveChangesAsync(ct);
-                return rowsEffected > 0;
+
+                existing.Description = specialty.Description;
+
+                return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
             catch (OperationCanceledException)
             {

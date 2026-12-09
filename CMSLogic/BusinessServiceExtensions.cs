@@ -2,6 +2,7 @@
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
 using CMSLogic.InsuranceCompany;
+using CMSLogic.Patients;
 using CMSLogic.Persons;
 using CMSLogic.Roles;
 using CMSLogic.Specialty;
@@ -20,6 +21,7 @@ namespace CMSLogic
             services.AddScoped<PersonServices>();
             services.AddScoped<InsuranceCompanyServices>();
             services.AddScoped<SpecialtyServices>();
+            services.AddScoped<PatientServices>();
             return services;
         }
     }
