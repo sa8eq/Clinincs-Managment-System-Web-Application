@@ -11,6 +11,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
+using CMSData.Repos.Medicines;
+using CMSData.Repos.MedicalServices;
 
 namespace CMSData
 {
@@ -37,6 +39,8 @@ namespace CMSData
             services.AddScoped<SpecialtyRepo>();
             services.AddScoped<InsuranceCompanyRepo>();
             services.AddScoped<PatientRepo>();
+            services.AddScoped<MedicineRepo>();
+            services.AddScoped<MedicalServicesRepo>();
 
             return services;
         }

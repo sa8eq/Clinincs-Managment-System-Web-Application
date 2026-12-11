@@ -8,6 +8,8 @@ using CMSLogic.Appointments;
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
 using CMSLogic.InsuranceCompany;
+using CMSLogic.MedicalServices;
+using CMSLogic.Medicnes;
 using CMSLogic.Patients;
 using CMSLogic.Persons;
 using CMSLogic.Roles;
@@ -34,10 +36,171 @@ namespace CMS_UI
             IConfiguration configuration = BuildConfiguration();
             string connectionString = GetRequiredConnectionString(configuration);
             Provider = BuildServiceProvider(connectionString, isDevelopment: true);
-
-     
-            await DeletePatient(9, ct.Token);
         }
+        public static async Task GetMedicalServiceBySpecialtyID(int? specialtyID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var servServices = scope.ServiceProvider.GetRequiredService<MedicalServiceServices>();
+            var ms = await servServices.GetMedicalServicesBySpecialty(specialtyID, ct);
+            foreach(var m in ms)
+            {
+                Console.WriteLine($"Service ID: {m.ServiceID}, Service Name: {m.ServiceName}, Specialty Name: {m.Specialty?.SpecialtyName ?? "null"}, Price: {m.Price}");
+            }
+
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task GetMedicalServiceByID(int servID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var servServices = scope.ServiceProvider.GetRequiredService<MedicalServiceServices>();
+            var m = await servServices.GetMedicalServiceByID(servID, ct);
+            if (m != null)
+            {
+                Console.WriteLine($"Service ID: {m.ServiceID}, Service Name: {m.ServiceName}, Specialty Name: {m.Specialty?.SpecialtyName ?? "null"}, Price: {m.Price}");
+            }
+            else
+            {
+                Console.WriteLine($"There Is No Medical Service With This ID: {servID}");
+            }
+
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task GetAllMedicalServices(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var servServices = scope.ServiceProvider.GetRequiredService<MedicalServiceServices>();
+            var ms = await servServices.GetAllMedicalServices(ct);
+            foreach(var m in ms)
+            {
+                Console.WriteLine($"Service ID: {m.ServiceID}, Service Name: {m.ServiceName}, Specialty Name: {m.Specialty?.SpecialtyName ?? "null"}, Price: {m.Price}");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task AddNewMedicalService(MedicalService serv, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var servServices = scope.ServiceProvider.GetRequiredService<MedicalServiceServices>();
+            int id = await servServices.AddNewMedicalService(serv, ct);
+            if (id > 0)
+            {
+                Console.WriteLine($"New Medical Service Has Been Added Successfully With ID: {id}");
+            }
+            else
+            {
+                Console.WriteLine("Failed Adding New Medical Service");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task UpdateMedicalService(MedicalService serv, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var servServices = scope.ServiceProvider.GetRequiredService<MedicalServiceServices>();
+            bool updated = await servServices.UpdateMedicalService(serv, ct);
+            if (updated)
+            {
+                Console.WriteLine($"Medical Service With ID: {serv.ServiceID} Has Been Successfully Updated");
+            }
+            else
+            {
+                Console.WriteLine($"Medical Service With ID: {serv.ServiceID} Failed To Update");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task DeleteMedicalService(int servID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var servServices = scope.ServiceProvider.GetRequiredService<MedicalServiceServices>();
+            bool deleted = await servServices.DeleteMedicalService(servID, ct);
+            if (deleted)
+            {
+                Console.WriteLine($"Medical Service With ID: {servID} Has Been Successfully Deleted");
+            }
+            else
+            {
+                Console.WriteLine($"Medical Service With ID: {servID} Failed To Delete");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+
+        public static async Task GetMedicineByID(int medID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var medServices = scope.ServiceProvider.GetRequiredService<MedicinesServices>();
+            Medicine med = await medServices.GetMedicineByID(medID, ct);
+            if(med!=null)
+            {
+                Console.WriteLine($"Medicine ID: {med.MedicineID}, Medicine Name: {med.MedicineName}, Active Ingredient: {med.ActiveIngredient}, Form: {med.Form}");
+            }
+            else
+            {
+                Console.WriteLine($"No Medicine Was Found With This ID: {medID}");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task GetAllMedicines(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var medServices = scope.ServiceProvider.GetRequiredService<MedicinesServices>();
+            var meds = await medServices.GetAllMedicines();
+            foreach(Medicine med in meds)
+            {
+                Console.WriteLine($"Medicine ID: {med.MedicineID}, Medicine Name: {med.MedicineName}, Active Ingredient: {med.ActiveIngredient}, Form: {med.Form}");
+
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task AddNewMedicine(Medicine med, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var medServices = scope.ServiceProvider.GetRequiredService<MedicinesServices>();
+            int id = await medServices.AddNewMedicine(med ,ct);
+            if(id>0)
+            {
+                Console.WriteLine($"New Medicine Has Been Added Successfully With ID: {id}");
+            }
+            else
+            {
+                Console.WriteLine("Failed Adding New Medicine");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task UpdateNewMedicine(Medicine med, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var medServices = scope.ServiceProvider.GetRequiredService<MedicinesServices>();
+            bool updated = await medServices.UpdateMedicine(med,ct);
+            if(updated)
+            {
+                Console.WriteLine($"Med With ID: {med.MedicineID} Has Been Successfully Updated");
+            }
+            else
+            {
+                Console.WriteLine($"Med With ID: {med.MedicineID} Failed To Update");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+        public static async Task DeleteMedicine(int medID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var medServices = scope.ServiceProvider.GetRequiredService<MedicinesServices>();
+            bool deleted = await medServices.DeleteMedicine(medID,ct);
+            if(deleted)
+            {
+                Console.WriteLine($"Medicine With ID: {medID} Has Been Successfully Deleted");
+            }
+            else
+            {
+                Console.WriteLine($"Medicine With ID: {medID} Failed To Delete");
+            }
+            Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
+        }
+
+
+
+
+
+
         public static async Task GetPatientByID(int id, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
@@ -155,7 +318,6 @@ namespace CMS_UI
 
             Console.WriteLine("--------------------------------------------------------------------------------");
         }
-
         public static async Task AddNewPatient(Patient patient, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
@@ -206,9 +368,6 @@ namespace CMS_UI
 
             Console.WriteLine("--------------------------------------------------------------------------------");
         }
-        
-
-
         public static async Task GetAllInsuranceCompanies(CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
