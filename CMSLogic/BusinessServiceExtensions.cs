@@ -8,6 +8,8 @@ using CMSLogic.Patients;
 using CMSLogic.Persons;
 using CMSLogic.Roles;
 using CMSLogic.Specialty;
+using CMSLogic.Prescriptions;
+using CMSLogic.PrescriptionsDetails;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMSLogic
@@ -26,6 +28,8 @@ namespace CMSLogic
             services.AddScoped<PatientServices>();
             services.AddScoped<MedicinesServices>();
             services.AddScoped<MedicalServiceServices>();
+            services.AddScoped<PrescriptionServices>();
+            services.AddScoped<PrescriptionDetailsServices>();
             return services;
         }
     }

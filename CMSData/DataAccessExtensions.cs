@@ -13,6 +13,8 @@ using Microsoft.Extensions.Logging;
 using System;
 using CMSData.Repos.Medicines;
 using CMSData.Repos.MedicalServices;
+using CMSData.Repos.Prescriptions;
+using CMSData.Repos.PrescriptionDetails;
 
 namespace CMSData
 {
@@ -41,6 +43,8 @@ namespace CMSData
             services.AddScoped<PatientRepo>();
             services.AddScoped<MedicineRepo>();
             services.AddScoped<MedicalServicesRepo>();
+            services.AddScoped<PrescriptionRepo>();
+            services.AddScoped<PrescriptionDetailsRepo>();
 
             return services;
         }

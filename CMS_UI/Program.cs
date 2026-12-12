@@ -12,6 +12,8 @@ using CMSLogic.MedicalServices;
 using CMSLogic.Medicnes;
 using CMSLogic.Patients;
 using CMSLogic.Persons;
+using CMSLogic.Prescriptions;
+using CMSLogic.PrescriptionsDetails;
 using CMSLogic.Roles;
 using CMSLogic.Specialty;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +38,168 @@ namespace CMS_UI
             IConfiguration configuration = BuildConfiguration();
             string connectionString = GetRequiredConnectionString(configuration);
             Provider = BuildServiceProvider(connectionString, isDevelopment: true);
+
+
+        }
+
+        public static async Task AddNewPrescription(Prescription pres, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presServices = scope.ServiceProvider.GetRequiredService<PrescriptionServices>();
+            int id = await presServices.AddNewPrescription(pres);
+            if(id>0)
+            {
+                Console.WriteLine($"New Prescription Has Been Addedd Successgfully With ID: {id}");
+            }
+            else
+            {
+                Console.WriteLine("Failed Adding New Prescription");
+            }
+
+            Console.WriteLine("-------------------------------------------------------------------------------------");
+        }
+        public static async Task UpdatePrescription(Prescription pres, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presServices = scope.ServiceProvider.GetRequiredService<PrescriptionServices>();
+            bool isUpdated = await presServices.UpdatePrescription(pres);
+            if (isUpdated)
+            {
+                Console.WriteLine($"Prescription With ID: {pres.PrescriptionID} Has Been Successfully Updated");
+            }
+            else
+            {
+                Console.WriteLine("Failed Updating Prescription");
+            }
+            Console.WriteLine("-------------------------------------------------------------------------------------");
+        }
+        public static async Task DeletePrescription(int presID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presServices = scope.ServiceProvider.GetRequiredService<PrescriptionServices>();
+            bool isDeleted = await presServices.DeletePrescription(presID);
+            if (isDeleted)
+            {
+                Console.WriteLine($"Prescription With ID: {presID} Has Been Successfully Deleted");
+            }
+            else
+            {
+                Console.WriteLine("Failed Deleting Prescription");
+            }
+            Console.WriteLine("-------------------------------------------------------------------------------------");
+        }
+        public static async Task GetPrescriptionByVisitID(int visitID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presServices = scope.ServiceProvider.GetRequiredService<PrescriptionServices>();
+            Prescription p = await presServices.GetPrescriptionInfoByVisitID(visitID);
+            if(p!=null)
+            {
+                Console.WriteLine($"Prescription ID: {p.PrescriptionID}, Visit ID: {p.VisitID}, Notes: {(p?.Notes != null ? p.Notes : "Empty")}");
+            }
+
+            Console.WriteLine("-------------------------------------------------------------------------------------");
+        }
+        public static async Task GetAllPrescriptions(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presServices = scope.ServiceProvider.GetRequiredService<PrescriptionServices>();
+            var ps = await presServices.GetAllPrescriptions();
+            if(ps.Count > 0)
+            {
+                foreach(var p in ps)
+                {
+                    Console.WriteLine($"Prescription ID: {p.PrescriptionID}, Visit ID: {p.VisitID}, Notes: {(p?.Notes != null ? p.Notes : "Empty")}");
+                }
+            }
+            Console.WriteLine("-------------------------------------------------------------------------------------");
+        }
+        public static async Task GetPrescriptionDetailsByPrescriptionID(int presID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presdServices = scope.ServiceProvider.GetRequiredService<PrescriptionDetailsServices>();
+            List<PrescriptionDetail> p = await presdServices.GetPrescriptionDetailsByPrescriptionID(presID);
+            if(p.Count>0)
+            {
+                foreach(var s in p)
+                {
+                    Console.WriteLine($"Prescription Details ID: {s.PrescriptionDetailID}, Prescription ID {s.PrescriptionID}, Medicine Name: {s.Medicine.MedicineName}, Dosage: {s.Dosage}, Duration: {s.Duration}");
+                }
+            }
+            Console.WriteLine("------------------------------------------------------------------------------");
+        }
+        public static async Task GetAllPrescriptionDetails(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presdServices = scope.ServiceProvider.GetRequiredService<PrescriptionDetailsServices>();
+            List<PrescriptionDetail> p = await presdServices.GetAllPrescriptionDetails();
+            if (p.Count > 0)
+            {
+                foreach (var s in p)
+                {
+                    Console.WriteLine($"Prescription Details ID: {s.PrescriptionDetailID}, Prescription ID {s.PrescriptionID}, Medicine Name: {s.Medicine.MedicineName}, Dosage: {s.Dosage}, Duration: {s.Duration}");
+                }
+            }
+            Console.WriteLine("------------------------------------------------------------------------------");
+        }
+        public static async Task DeletePrescriptionDetailsByPrescriptionID(int presID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presdServices = scope.ServiceProvider.GetRequiredService<PrescriptionDetailsServices>();
+            bool IsDeleted = await presdServices.DeletePrescriptionDetailsByPrescriptionID(presID);
+            if (IsDeleted)
+            {
+                Console.WriteLine($"Prescriptin Detail With Prescription ID: {presID} Has Been Deleted Successfully");
+            }
+            else
+            {
+                Console.WriteLine("Failed To Delete");
+            }
+            Console.WriteLine("------------------------------------------------------------------------------");
+        }
+        public static async Task AddNewPrescriptionDetail(PrescriptionDetail presD, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presdServices = scope.ServiceProvider.GetRequiredService<PrescriptionDetailsServices>();
+            int id = await presdServices.AddNewPrescriptionDetail(presD);
+            if(id>0)
+            {
+                Console.WriteLine($"New Prescription Detail Has Been Added With ID: {id}");
+            }
+            Console.WriteLine("------------------------------------------------------------------------------");
+
+        }
+        public static async Task UpdatePrescriptionDetail(PrescriptionDetail presD, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presdServices = scope.ServiceProvider.GetRequiredService<PrescriptionDetailsServices>();
+            bool isupdated  = await presdServices.UpdatePrescriptionDetail(presD);
+            if(isupdated)
+            {
+                Console.WriteLine("Prescription Detail Successfully Updated");
+            }
+            else
+            {
+                Console.WriteLine("Failed To update");
+            }
+            Console.WriteLine("------------------------------------------------------------------------------");
+
+        }
+        public static async Task DeletePrescriptionDetail(int presDID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var presdServices = scope.ServiceProvider.GetRequiredService<PrescriptionDetailsServices>();
+            bool IsDeleted = await presdServices.DeletePrescriptionDetail(presDID);
+            if(IsDeleted)
+            {
+                Console.WriteLine($"Prescriptin Detail With ID: {presDID} Has Been Deleted Successfully");
+            }
+            else
+            {
+                Console.WriteLine("Failed To Delete");
+            }
+            Console.WriteLine("------------------------------------------------------------------------------");
+
         }
         public static async Task GetMedicalServiceBySpecialtyID(int? specialtyID, CancellationToken ct = default)
         {
@@ -122,7 +286,6 @@ namespace CMS_UI
             }
             Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
         }
-
         public static async Task GetMedicineByID(int medID, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
@@ -195,12 +358,6 @@ namespace CMS_UI
             }
             Console.WriteLine("ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ");
         }
-
-
-
-
-
-
         public static async Task GetPatientByID(int id, CancellationToken ct = default)
         {
             using var scope = Provider.CreateScope();
