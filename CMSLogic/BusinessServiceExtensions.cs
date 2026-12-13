@@ -10,7 +10,9 @@ using CMSLogic.Roles;
 using CMSLogic.Specialty;
 using CMSLogic.Prescriptions;
 using CMSLogic.PrescriptionsDetails;
+using CMSLogic.Invoices;
 using Microsoft.Extensions.DependencyInjection;
+using CMSLogic.InvoicesDetails;
 
 namespace CMSLogic
 {
@@ -30,6 +32,9 @@ namespace CMSLogic
             services.AddScoped<MedicalServiceServices>();
             services.AddScoped<PrescriptionServices>();
             services.AddScoped<PrescriptionDetailsServices>();
+            services.AddScoped<InvoicesDetailsServices>();
+            services.AddScoped<InvoiceServices>();
+
             return services;
         }
     }

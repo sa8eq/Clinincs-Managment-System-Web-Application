@@ -10,15 +10,13 @@ namespace CMSLogic.Prescriptions
 {
     public class PrescriptionServices
     {
-        private readonly PrescriptionDetailsRepo _detailsRepo;
         private readonly PrescriptionRepo _repo;
         private readonly clsConsoleLogger _logger;
 
-        public PrescriptionServices(PrescriptionRepo repo, PrescriptionDetailsRepo detailsRepo, clsConsoleLogger logger)
+        public PrescriptionServices(PrescriptionRepo repo, clsConsoleLogger logger)
         {
             _repo = repo;
             _logger = logger;
-            _detailsRepo = detailsRepo;
         }
 
         public async Task<int> AddNewPrescription(Prescription pres, CancellationToken ct = default)

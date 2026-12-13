@@ -8,6 +8,8 @@ using CMSLogic.Appointments;
 using CMSLogic.Doctors;
 using CMSLogic.DoctorSchedules;
 using CMSLogic.InsuranceCompany;
+using CMSLogic.Invoices;
+using CMSLogic.InvoicesDetails;
 using CMSLogic.MedicalServices;
 using CMSLogic.Medicnes;
 using CMSLogic.Patients;
@@ -39,8 +41,76 @@ namespace CMS_UI
             string connectionString = GetRequiredConnectionString(configuration);
             Provider = BuildServiceProvider(connectionString, isDevelopment: true);
 
+            await GetInvoiceByID(47);
+            await GetAllInvoices();
+            await GetInvoiceByAppointmentID(40);
 
         }
+        //These Two Functions Are For Testing retrieving Invlices from Layers Without Adding, Updating, Deleting and Deleting By Invoice Details;;;
+        public static async Task GetAllInvoices(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var invServices = scope.ServiceProvider.GetRequiredService<InvoiceServices>();
+            List<Invoice> iis = await invServices.GetAllInvoices();
+            foreach(Invoice i in iis)
+            {
+                Console.WriteLine($"Invoice ID: {i.InvoiceID}, Appointment ID: {i.AppointmentID?.ToString() ?? "NULL"}, Visit ID: {i.VisitID?.ToString() ?? "NULL"}, Date: {i.InvoiceDate.ToShortDateString()}, Patient ID: {i.Appointment?.PatientID.ToString() ?? "N/A"}, Patient Name: {i.Appointment?.Patient?.Person?.FirstName ?? "N/A"}, Total: {i.TotalAmount}, Insurance: {i.InsuranceCoveredAmount}, Patient Share: {i.PatientShareAmount}, Status: {i.PaymentStatus ?? "NULL"}");
+
+            }
+
+            Console.WriteLine("--------------------------------------------------------------");
+
+        }
+        public static async Task GetInvoiceByID(int invID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var invServices = scope.ServiceProvider.GetRequiredService<InvoiceServices>();
+            Invoice i = await invServices.GetInvoiceByID(invID);
+            Console.WriteLine($"Invoice ID: {i.InvoiceID}, Appointment ID: {i.AppointmentID?.ToString() ?? "NULL"}, Visit ID: {i.VisitID?.ToString() ?? "NULL"}, Date: {i.InvoiceDate.ToShortDateString()}, Patient ID: {i.Appointment?.PatientID.ToString() ?? "N/A"}, Patient Name: {i.Appointment?.Patient?.Person?.FirstName ?? "N/A"}, Total: {i.TotalAmount}, Insurance: {i.InsuranceCoveredAmount}, Patient Share: {i.PatientShareAmount}, Status: {i.PaymentStatus ?? "NULL"}"); 
+            Console.WriteLine("--------------------------------------------------------------");
+
+        }
+        public static async Task GetInvoiceByAppointmentID(int invID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var invServices = scope.ServiceProvider.GetRequiredService<InvoiceServices>();
+            Invoice i = await invServices.GetInvoiceByAppointmentID(invID);
+            Console.WriteLine($"Invoice ID: {i.InvoiceID}, Appointment ID: {i.AppointmentID?.ToString() ?? "NULL"}, Visit ID: {i.VisitID?.ToString() ?? "NULL"}, Date: {i.InvoiceDate.ToShortDateString()}, Patient ID: {i.Appointment?.PatientID.ToString() ?? "N/A"}, Patient Name: {i.Appointment?.Patient?.Person?.FirstName ?? "N/A"}, Total: {i.TotalAmount}, Insurance: {i.InsuranceCoveredAmount}, Patient Share: {i.PatientShareAmount}, Status: {i.PaymentStatus ?? "NULL"}");
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+
+
+
+
+
+        //These Two Functions Are For Testing retrieving from Invlices Details Layers Without Adding, Updating, Deleting and Deleting By Invoice Details;;;
+        public static async Task GetAllInvoicesDetails(CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var invDServices = scope.ServiceProvider.GetRequiredService<InvoicesDetailsServices>();
+            List<InvoiceDetail> id = await invDServices.GetAllInvoiceDetails();
+            foreach(var i in id)
+            {
+                Console.WriteLine($"Invoice Detail ID: {i.InvoiceDetailID}, Invoice ID: {i.InvoiceID}, Service Name: {i.Service.ServiceName}, Price: {i.Price}, Total: {i.LineTotal}");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task GetInvoiceDetailsByInvoiceID(int invID, CancellationToken ct = default)
+        {
+            using var scope = Provider.CreateScope();
+            var invDServices = scope.ServiceProvider.GetRequiredService<InvoicesDetailsServices>();
+            List<InvoiceDetail> id = await invDServices.GetInvoiceDetailsByInvoiceID(invID);
+            foreach (var i in id)
+            {
+                Console.WriteLine($"Invoice Detail ID: {i.InvoiceDetailID}, Invoice ID: {i.InvoiceID}, Service Name: {i.Service.ServiceName}, Price: {i.Price}, Total: {i.LineTotal}");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+
+
+
+
+
 
         public static async Task AddNewPrescription(Prescription pres, CancellationToken ct = default)
         {

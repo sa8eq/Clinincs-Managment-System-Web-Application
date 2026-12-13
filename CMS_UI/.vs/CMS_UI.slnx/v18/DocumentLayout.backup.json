@@ -5,9 +5,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{0F4C29D3-FB6A-46EB-B3BA-3496BD93622B}|CMSUI.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cms_ui\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{0F4C29D3-FB6A-46EB-B3BA-3496BD93622B}|CMSUI.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{646B9317-5C3B-4E04-A4B2-017355FA4F4D}|..\\CMSLogic\\CMSLogic.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmslogic\\prescriptions\\prescriptionservices.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -16,7 +13,7 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 8,
+          "DockedWidth": 2,
           "SelectedChildIndex": 0,
           "Children": [
             {
@@ -25,31 +22,11 @@
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMS_UI\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMS_UI\\Program.cs",
-              "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAB0AAAAAAAAAAAAowCkAAAAAAAAAAAAAAA==",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMS_UI\\Program.cs*",
+              "RelativeToolTip": "Program.cs*",
+              "ViewState": "AgIAABwAAAAAAAAAAAAAAC0AAAAuAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:01:43.671Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
-            }
-          ]
-        },
-        {
-          "DockedWidth": 3,
-          "SelectedChildIndex": 0,
-          "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "PrescriptionServices.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogic\\Prescriptions\\PrescriptionServices.cs",
-              "RelativeDocumentMoniker": "..\\CMSLogic\\Prescriptions\\PrescriptionServices.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogic\\Prescriptions\\PrescriptionServices.cs",
-              "RelativeToolTip": "..\\CMSLogic\\Prescriptions\\PrescriptionServices.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAIIAAABCAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:13:59.502Z",
+              "WhenOpened": "2026-12-13T03:20:16.29Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }
