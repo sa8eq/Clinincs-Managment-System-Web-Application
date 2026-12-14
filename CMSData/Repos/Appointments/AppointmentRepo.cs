@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Common;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,9 +23,16 @@ namespace CMSData.Repos.Appointments
 
         public async Task<Appointment?> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
         {
+            if (appointmentID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(appointmentID), appointmentID, "AppointmentID must be greater than zero."),
+                    $"Invalid AppointmentID in AppointmentRepo.GetAppointmentByID (appointmentID = {appointmentID})");
+                return null;
+            }
+
             try
             {
-
                 var param = new SqlParameter("@AppointmentID", SqlDbType.Int) { Value = appointmentID };
 
                 var results = await _dbcontext.Appointments
@@ -41,7 +47,7 @@ namespace CMSData.Repos.Appointments
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, $"GetAppointmentByID({appointmentID})");
+                _logger.LogToConsole(ex, $"Error in AppointmentRepo.GetAppointmentByID (appointmentID = {appointmentID})");
                 return null;
             }
         }
@@ -50,7 +56,6 @@ namespace CMSData.Repos.Appointments
         {
             try
             {
-
                 return await _dbcontext.Database
                     .SqlQueryRaw<AppointmentListItem>("EXEC dbo.SP_GetAllAppointments")
                     .ToListAsync(ct);
@@ -61,19 +66,33 @@ namespace CMSData.Repos.Appointments
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, "GetAllAppointments");
+                _logger.LogToConsole(ex, "Error in AppointmentRepo.GetAllAppointments");
                 return new List<AppointmentListItem>();
             }
         }
 
-        public async Task<bool> CheckAppointmentConflict(int doctorID,DateTime appointmentDate,int excludeAppointmentID = -1,CancellationToken ct = default)
+        public async Task<bool> CheckAppointmentConflict(
+            int doctorID,
+            DateTime appointmentDate,
+            int excludeAppointmentID = -1,
+            CancellationToken ct = default)
         {
+            if (doctorID <= 0 || appointmentDate == default)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("DoctorID must be greater than zero and AppointmentDate must be valid."),
+                    $"Invalid parameters in AppointmentRepo.CheckAppointmentConflict (doctorID = {doctorID}, date = {appointmentDate:yyyy-MM-dd HH:mm}, exclude = {excludeAppointmentID})");
+                return false;
+            }
+
             try
             {
-
                 return await _dbcontext.Appointments
                     .AsNoTracking()
-                    .AnyAsync(a => a.DoctorID == doctorID && a.AppointmentDate == appointmentDate && a.AppointmentID != excludeAppointmentID && a.Status != "Cancelled",ct);
+                    .AnyAsync(a => a.DoctorID == doctorID
+                                && a.AppointmentDate == appointmentDate
+                                && a.AppointmentID != excludeAppointmentID
+                                && a.Status != "Cancelled", ct);
             }
             catch (OperationCanceledException)
             {
@@ -83,16 +102,26 @@ namespace CMSData.Repos.Appointments
             {
                 _logger.LogToConsole(
                     ex,
-                    $"CheckAppointmentConflict(doctorID={doctorID}, date={appointmentDate:yyyy-MM-dd HH:mm}, exclude={excludeAppointmentID})");
+                    $"Error in AppointmentRepo.CheckAppointmentConflict (doctorID = {doctorID}, date = {appointmentDate:yyyy-MM-dd HH:mm}, exclude = {excludeAppointmentID})");
                 return false;
             }
         }
 
-        public async Task<List<string>> GetBookedSlotsForDoctor(int doctorID,DateTime appointmentDate,CancellationToken ct = default)
+        public async Task<List<string>> GetBookedSlotsForDoctor(
+            int doctorID,
+            DateTime appointmentDate,
+            CancellationToken ct = default)
         {
+            if (doctorID <= 0 || appointmentDate == default)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("DoctorID must be greater than zero and AppointmentDate must be valid."),
+                    $"Invalid parameters in AppointmentRepo.GetBookedSlotsForDoctor (doctorID = {doctorID}, date = {appointmentDate:yyyy-MM-dd})");
+                return new List<string>();
+            }
+
             try
             {
-
                 var startOfDay = appointmentDate.Date;
                 var endOfDay = startOfDay.AddDays(1);
 
@@ -119,16 +148,31 @@ namespace CMSData.Repos.Appointments
             {
                 _logger.LogToConsole(
                     ex,
-                    $"GetBookedSlotsForDoctor(doctorID={doctorID}, date={appointmentDate:yyyy-MM-dd})");
+                    $"Error in AppointmentRepo.GetBookedSlotsForDoctor (doctorID = {doctorID}, date = {appointmentDate:yyyy-MM-dd})");
                 return new List<string>();
             }
         }
 
         public async Task<int> AddNewAppointment(Appointment appointment, CancellationToken ct = default)
         {
+            if (appointment == null)
+            {
+                _logger.LogToConsole(
+                    new ArgumentNullException(nameof(appointment)),
+                    "Appointment object is null in AppointmentRepo.AddNewAppointment");
+                return -1;
+            }
+
+            if (appointment.PatientID <= 0 || appointment.DoctorID <= 0 || appointment.UserID <= 0 || appointment.ServiceID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("PatientID, DoctorID, UserID, and ServiceID must be greater than zero."),
+                    $"Invalid Appointment data in AppointmentRepo.AddNewAppointment (patientID = {appointment.PatientID}, doctorID = {appointment.DoctorID}, userID = {appointment.UserID}, serviceID = {appointment.ServiceID})");
+                return -1;
+            }
+
             try
             {
-
                 appointment.Notes = string.IsNullOrEmpty(appointment.Notes) ? null : appointment.Notes;
 
                 await _dbcontext.Appointments.AddAsync(appointment, ct);
@@ -140,29 +184,47 @@ namespace CMSData.Repos.Appointments
             {
                 throw;
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 _logger.LogToConsole(
                     ex,
-                    $"AddNewAppointment(patientID={appointment.PatientID}, doctorID={appointment.DoctorID})");
+                    $"Error in AppointmentRepo.AddNewAppointment (patientID = {appointment.PatientID}, doctorID = {appointment.DoctorID})");
                 return -1;
             }
         }
 
         public async Task<bool> UpdateAppointment(Appointment appointment, CancellationToken ct = default)
         {
-            if(appointment==null || appointment.AppointmentID <= 0)
+            if (appointment == null || appointment.AppointmentID <= 0)
             {
+                _logger.LogToConsole(
+                    appointment == null
+                        ? new ArgumentNullException(nameof(appointment))
+                        : new ArgumentOutOfRangeException(nameof(appointment.AppointmentID), appointment.AppointmentID, "AppointmentID must be greater than zero."),
+                    $"Invalid Appointment data in AppointmentRepo.UpdateAppointment (appointmentID = {appointment?.AppointmentID})");
                 return false;
             }
+
+            if (appointment.PatientID <= 0 || appointment.DoctorID <= 0 || appointment.UserID <= 0 || appointment.ServiceID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("PatientID, DoctorID, UserID, and ServiceID must be greater than zero."),
+                    $"Invalid Appointment fields in AppointmentRepo.UpdateAppointment (appointmentID = {appointment.AppointmentID})");
+                return false;
+            }
+
             try
             {
-
                 var existing = await _dbcontext.Appointments
                     .FirstOrDefaultAsync(a => a.AppointmentID == appointment.AppointmentID, ct);
 
                 if (existing == null)
+                {
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Appointment with ID {appointment.AppointmentID} was not found."),
+                        $"Appointment not found in AppointmentRepo.UpdateAppointment (appointmentID = {appointment.AppointmentID})");
                     return false;
+                }
 
                 existing.PatientID = appointment.PatientID;
                 existing.DoctorID = appointment.DoctorID;
@@ -172,16 +234,15 @@ namespace CMSData.Repos.Appointments
                 existing.ServiceID = appointment.ServiceID;
                 existing.Notes = string.IsNullOrEmpty(appointment.Notes) ? null : appointment.Notes;
 
-                await _dbcontext.SaveChangesAsync(ct);
-                return true;
+                return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
             catch (OperationCanceledException)
             {
                 throw;
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                _logger.LogToConsole(ex, $"UpdateAppointment(appointmentID={appointment.AppointmentID})");
+                _logger.LogToConsole(ex, $"Error in AppointmentRepo.UpdateAppointment (appointmentID = {appointment.AppointmentID})");
                 return false;
             }
         }

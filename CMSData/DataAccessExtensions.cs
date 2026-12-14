@@ -17,6 +17,10 @@ using CMSData.Repos.Prescriptions;
 using CMSData.Repos.PrescriptionDetails;
 using CMSData.Repos.InvoicesDetails;
 using CMSData.Repos.Invoices;
+using CMSData.Repos.Users;
+using CMSData.Repos.Visits;
+
+
 
 namespace CMSData
 {
@@ -49,6 +53,9 @@ namespace CMSData
             services.AddScoped<PrescriptionDetailsRepo>();
             services.AddScoped<InvoiceDetailsRepo>();
             services.AddScoped<InvoiceRepo>();
+            services.AddScoped<UserRepo>();
+            services.AddScoped<VisitRepo>();
+
 
             return services;
         }

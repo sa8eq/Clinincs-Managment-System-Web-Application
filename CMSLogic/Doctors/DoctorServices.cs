@@ -9,6 +9,8 @@ namespace CMSLogic.Doctors
 {
     public class DoctorServices
     {
+        private const int MaxLicenseNumberLength = 50;
+
         private readonly DoctorRepo _repo;
         private readonly clsConsoleLogger _logger;
 
@@ -61,6 +63,13 @@ namespace CMSLogic.Doctors
             }
 
             string cleanLicense = licenseNumber.Trim();
+            if (cleanLicense.Length > MaxLicenseNumberLength)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(licenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
+                    $"DoctorService.GetDoctorByLicenseNumber: License exceeds {MaxLicenseNumberLength} chars");
+                return null;
+            }
 
             try
             {
@@ -111,9 +120,18 @@ namespace CMSLogic.Doctors
                 return false;
             }
 
+            string cleanLicense = licenseNumber.Trim();
+            if (cleanLicense.Length > MaxLicenseNumberLength)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(licenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
+                    $"DoctorService.IsDoctorExistsByLicenseNumber: License exceeds {MaxLicenseNumberLength} chars");
+                return false;
+            }
+
             try
             {
-                return await _repo.IsDoctorExistsByLicenseNumber(licenseNumber.Trim(), ct);
+                return await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct);
             }
             catch (OperationCanceledException)
             {
@@ -121,7 +139,7 @@ namespace CMSLogic.Doctors
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, $"DoctorService.IsDoctorExistsByLicenseNumber(License = {licenseNumber}) Failed");
+                _logger.LogToConsole(ex, $"DoctorService.IsDoctorExistsByLicenseNumber(License = {cleanLicense}) Failed");
                 return false;
             }
         }
@@ -139,10 +157,22 @@ namespace CMSLogic.Doctors
                 return -1;
             }
 
+            string cleanLicense = doc.LicenseNumber.Trim();
+            if (cleanLicense.Length > MaxLicenseNumberLength)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(doc.LicenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
+                    $"DoctorService.AddNewDoctor: License exceeds {MaxLicenseNumberLength} chars (Length = {cleanLicense.Length})");
+                return -1;
+            }
+
+            if (doc.HireDate == default)
+            {
+                doc.HireDate = DateTime.Today;
+            }
+
             try
             {
-                string cleanLicense = doc.LicenseNumber.Trim();
-
                 bool exists = await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct);
                 if (exists)
                 {
@@ -175,11 +205,32 @@ namespace CMSLogic.Doctors
 
         public async Task<bool> UpdateDoctor(Doctor doc, CancellationToken ct = default)
         {
-            if (doc == null || doc.DoctorID <= 0 || doc.PersonID <= 0 || doc.SpecialtyID <= 0 || string.IsNullOrWhiteSpace(doc.LicenseNumber))
+            if (doc == null ||
+                doc.DoctorID <= 0 ||
+                doc.PersonID <= 0 ||
+                doc.SpecialtyID <= 0 ||
+                string.IsNullOrWhiteSpace(doc.LicenseNumber))
             {
                 _logger.LogToConsole(
                     new ArgumentException("Invalid Doctor data for update"),
                     $"DoctorService.UpdateDoctor: Validation failed (DoctorID = {doc?.DoctorID}, PersonID = {doc?.PersonID}, SpecialtyID = {doc?.SpecialtyID}, License = '{doc?.LicenseNumber}')");
+                return false;
+            }
+
+            string cleanLicense = doc.LicenseNumber.Trim();
+            if (cleanLicense.Length > MaxLicenseNumberLength)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(doc.LicenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
+                    $"DoctorService.UpdateDoctor: License exceeds {MaxLicenseNumberLength} chars (Length = {cleanLicense.Length})");
+                return false;
+            }
+
+            if (doc.HireDate == default)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(doc.HireDate), "HireDate cannot be default"),
+                    $"DoctorService.UpdateDoctor: Invalid HireDate for DoctorID = {doc.DoctorID}");
                 return false;
             }
 
@@ -193,8 +244,6 @@ namespace CMSLogic.Doctors
                         $"DoctorService.UpdateDoctor: DoctorID = {doc.DoctorID} not found");
                     return false;
                 }
-
-                string cleanLicense = doc.LicenseNumber.Trim();
 
                 if (!string.Equals(existingDoctor.LicenseNumber, cleanLicense, StringComparison.OrdinalIgnoreCase))
                 {

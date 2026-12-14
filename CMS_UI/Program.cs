@@ -18,14 +18,19 @@ using CMSLogic.Prescriptions;
 using CMSLogic.PrescriptionsDetails;
 using CMSLogic.Roles;
 using CMSLogic.Specialty;
+using CMSLogic.Users;
+using CMSLogic.Visits;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms.Design;
 using System.Xml.Linq;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace CMS_UI
 {
@@ -41,9 +46,164 @@ namespace CMS_UI
             string connectionString = GetRequiredConnectionString(configuration);
             Provider = BuildServiceProvider(connectionString, isDevelopment: true);
 
-            await GetInvoiceByID(47);
-            await GetAllInvoices();
-            await GetInvoiceByAppointmentID(40);
+
+
+
+
+            await GetUserByID(2);
+            await GetAllUsers();
+            await GetUserByUsername("sa8eq");
+            await GetUserByUsername("theththehe");
+            await GetUserByPersonID(4);
+            await GetUserByPersonID(4515);
+            await IsUserExistsByUsername("sa8eq");
+            await IsUserExistsByUsername("fddhthdh");
+            await IsUserExistsByPersonID(4);
+            await IsUserExistsByPersonID(455);
+            await GetVisitInfoByAppointmentID(40);
+            await GetVisitInfoByAppointmentID(400);
+            await GetAllVisit();
+            await GetVisitInfoByID(1021);
+            await GetVisitInfoByID(55555513);
+
+
+
+        }
+        //These Functions Tests only the retriving data only not adding, updating deleting
+        public static async Task GetUserByID(int userID)
+        {
+            using var scope = Provider.CreateScope();
+            var uServices = scope.ServiceProvider.GetRequiredService<UserServices>();
+            CMSEntities.User u = await uServices.GetUserByID(userID);
+            if(u!=null)
+            {
+                Console.WriteLine($"User ID: {u.UserID}, Username: {u.Username}, First Name: {u.Person.FirstName}, Role: {u.Role.RoleName}, Is Active: {(u.IsActive ? "Active":"Not Active")}"); 
+            }
+            else
+            {
+                Console.WriteLine($"There Is No User With ID: {userID} Was Found");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task GetAllUsers()
+        {
+            using var scope = Provider.CreateScope();
+            var uServices = scope.ServiceProvider.GetRequiredService<UserServices>();
+            List<CMSEntities.User> us = await uServices.GetAllUsers();
+            foreach(CMSEntities.User u in us)
+            {
+                Console.WriteLine($"User ID: {u.UserID}, Username: {u.Username}, First Name: {u.Person.FirstName}, Role: {u.Role.RoleName}, Is Active: {(u.IsActive ? "Active" : "Not Active")}");
+
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task GetUserByUsername(string userName)
+        {
+            using var scope = Provider.CreateScope();
+            var uServices = scope.ServiceProvider.GetRequiredService<UserServices>();
+            CMSEntities.User u = await uServices.GetUserByUsername(userName);
+            if (u != null)
+            {
+                Console.WriteLine($"User ID: {u.UserID}, Username: {u.Username}, First Name: {u.Person.FirstName}, Role: {u.Role.RoleName}, Is Active: {(u.IsActive ? "Active" : "Not Active")}");
+            }
+            else
+            {
+                Console.WriteLine($"There Is No User With Username: {userName} Was Found");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task GetUserByPersonID(int personID)
+        {
+            using var scope = Provider.CreateScope();
+            var uServices = scope.ServiceProvider.GetRequiredService<UserServices>();
+            CMSEntities.User u = await uServices.GetUserByPersonID(personID);
+            if (u != null)
+            {
+                Console.WriteLine($"User ID: {u.UserID}, Username: {u.Username}, First Name: {u.Person.FirstName}, Role: {u.Role.RoleName}, Is Active: {(u.IsActive ? "Active" : "Not Active")}");
+            }
+            else
+            {
+                Console.WriteLine($"There Is No User With Person ID: {personID} Was Found");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task IsUserExistsByUsername(string userName)
+        {
+            using var scope = Provider.CreateScope();
+            var uServices = scope.ServiceProvider.GetRequiredService<UserServices>();
+            bool isExist = await uServices.IsUserExistsByUsername(userName);
+            if(isExist)
+            {
+                Console.WriteLine($"Yes A user with the username of {userName} already exist");
+            }
+            else
+            {
+                Console.WriteLine($"No A user with the username of {userName} doesnt exist");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task IsUserExistsByPersonID(int PersonID)
+        {
+            using var scope = Provider.CreateScope();
+            var uServices = scope.ServiceProvider.GetRequiredService<UserServices>();
+            bool isExist = await uServices.IsUserExistsByPersonID(PersonID);
+            if (isExist)
+            {
+                Console.WriteLine($"Yes A user with the Person ID of {PersonID} already exist");
+            }
+            else
+            {
+                Console.WriteLine($"No A user with the Person ID of {PersonID} doesnt exist");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        
+        public static async Task GetVisitInfoByID(int visitID)
+        {
+            using var scope = Provider.CreateScope();
+            var vServices = scope.ServiceProvider.GetRequiredService<VisitServices>();
+            CMSEntities.Visit v = await vServices.GetVisitInfoByID(visitID);
+            if(v!=null)
+            {
+                Console.WriteLine($"Visit ID: {v.AppointmentID}, Doctor Name: {v.Appointment.Doctor.Person.FirstName}, Patient Name: {v.Appointment.Patient.Person.FirstName}, Symptoms: {v.Symptoms}");
+
+            }
+            else
+            {
+                Console.WriteLine($"Visit ID: {visitID} Not Found");
+
+            }
+
+            Console.WriteLine("--------------------------------------------------------------");
+        }
+        public static async Task GetAllVisit()
+        {
+            using var scope = Provider.CreateScope();
+            var vServices = scope.ServiceProvider.GetRequiredService<VisitServices>();
+            List<CMSEntities.Visit> vs = await vServices.GetAllVisit();
+            foreach(CMSEntities.Visit v in vs)
+            {
+                Console.WriteLine($"Visit ID: {v.AppointmentID}, Doctor Name: {v.Appointment.Doctor.Person.FirstName}, Patient Name: {v.Appointment.Patient.Person.FirstName}, Symptoms: {v.Symptoms}");
+            }
+            Console.WriteLine("--------------------------------------------------------------");
+
+        }
+        public static async Task GetVisitInfoByAppointmentID(int appID)
+        {
+            using var scope = Provider.CreateScope();
+            var vServices = scope.ServiceProvider.GetRequiredService<VisitServices>();
+            CMSEntities.Visit v = await vServices.GetVisitInfoByAppointmentID(appID);
+            if (v != null)
+            {
+                Console.WriteLine($"Visit ID: {v.AppointmentID}, Doctor Name: {v.Appointment.Doctor.Person.FirstName}, Patient Name: {v.Appointment.Patient.Person.FirstName}, Symptoms: {v.Symptoms}");
+
+            }
+            else
+            {
+                Console.WriteLine($"Visit With Appointment ID: {appID} Not Found");
+
+            }
+            Console.WriteLine("--------------------------------------------------------------");
 
         }
         //These Two Functions Are For Testing retrieving Invlices from Layers Without Adding, Updating, Deleting and Deleting By Invoice Details;;;

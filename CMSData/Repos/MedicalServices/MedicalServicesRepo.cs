@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using CMSEntities;
@@ -34,7 +33,7 @@ namespace CMSData.Repos.MedicalServices
             {
                 return await _dbcontext.MedicalServices
                     .AsNoTracking()
-                    .Include(i=>i.Specialty)
+                    .Include(i => i.Specialty)
                     .Where(s => specialtyID.HasValue ? s.SpecialtyID == specialtyID.Value : s.SpecialtyID == null)
                     .ToListAsync(ct);
             }
@@ -61,7 +60,10 @@ namespace CMSData.Repos.MedicalServices
 
             try
             {
-                return await _dbcontext.MedicalServices.AsNoTracking().Include(i => i.Specialty).FirstOrDefaultAsync(s => s.ServiceID == servID, ct);
+                return await _dbcontext.MedicalServices
+                    .AsNoTracking()
+                    .Include(i => i.Specialty)
+                    .FirstOrDefaultAsync(s => s.ServiceID == servID, ct);
             }
             catch (OperationCanceledException)
             {
@@ -84,11 +86,25 @@ namespace CMSData.Repos.MedicalServices
                 return -1;
             }
 
+            if (string.IsNullOrWhiteSpace(serv.ServiceName) || serv.Price < 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("ServiceName is required and Price must be non-negative."),
+                    $"Invalid MedicalService data in MedicalServicesRepo.AddNewMedicalService (ServiceName = '{serv.ServiceName}', Price = {serv.Price})");
+                return -1;
+            }
+
             try
             {
+                serv.ServiceName = serv.ServiceName.Trim();
+                serv.SpecialtyID = serv.SpecialtyID.HasValue && serv.SpecialtyID.Value > 0
+                    ? serv.SpecialtyID
+                    : null;
+
                 await _dbcontext.MedicalServices.AddAsync(serv, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return serv.ServiceID;
+
+                return serv.ServiceID > 0 ? serv.ServiceID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -113,9 +129,18 @@ namespace CMSData.Repos.MedicalServices
                 return false;
             }
 
+            if (string.IsNullOrWhiteSpace(serv.ServiceName) || serv.Price < 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("ServiceName is required and Price must be non-negative."),
+                    $"Invalid MedicalService fields in MedicalServicesRepo.UpdateMedicalService (ServiceID = {serv.ServiceID}, Price = {serv.Price})");
+                return false;
+            }
+
             try
             {
-                MedicalService? oldServ = await _dbcontext.MedicalServices.FirstOrDefaultAsync(s => s.ServiceID == serv.ServiceID, ct);
+                MedicalService? oldServ = await _dbcontext.MedicalServices
+                    .FirstOrDefaultAsync(s => s.ServiceID == serv.ServiceID, ct);
 
                 if (oldServ == null)
                 {
@@ -125,8 +150,10 @@ namespace CMSData.Repos.MedicalServices
                     return false;
                 }
 
-                oldServ.ServiceName = serv.ServiceName;
-                oldServ.SpecialtyID = serv.SpecialtyID;
+                oldServ.ServiceName = serv.ServiceName.Trim();
+                oldServ.SpecialtyID = serv.SpecialtyID.HasValue && serv.SpecialtyID.Value > 0
+                    ? serv.SpecialtyID
+                    : null;
                 oldServ.Price = serv.Price;
 
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
@@ -154,7 +181,9 @@ namespace CMSData.Repos.MedicalServices
 
             try
             {
-                return await _dbcontext.MedicalServices.Where(s => s.ServiceID == servID).ExecuteDeleteAsync(ct) > 0;
+                return await _dbcontext.MedicalServices
+                    .Where(s => s.ServiceID == servID)
+                    .ExecuteDeleteAsync(ct) > 0;
             }
             catch (OperationCanceledException)
             {
@@ -171,7 +200,10 @@ namespace CMSData.Repos.MedicalServices
         {
             try
             {
-                return await _dbcontext.MedicalServices.AsNoTracking().Include(i => i.Specialty).ToListAsync(ct);
+                return await _dbcontext.MedicalServices
+                    .AsNoTracking()
+                    .Include(i => i.Specialty)
+                    .ToListAsync(ct);
             }
             catch (OperationCanceledException)
             {

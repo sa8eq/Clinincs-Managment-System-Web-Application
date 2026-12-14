@@ -1,10 +1,7 @@
 ﻿using CMSEntities;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.Common;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,14 +39,29 @@ namespace CMSData.Repos.InsuranceCompany
                 return null;
             }
         }
+
         public async Task<int> AddNewInsuranceCompany(CMSEntities.InsuranceCompany company, CancellationToken ct = default)
         {
             if (company == null)
             {
                 return -1;
             }
+
+            if (string.IsNullOrWhiteSpace(company.CompanyName) ||
+                string.IsNullOrWhiteSpace(company.ContactPhone) ||
+                string.IsNullOrWhiteSpace(company.ContactEmail) ||
+                company.CoveragePercentage < 0 ||
+                company.CoveragePercentage > 100)
+            {
+                return -1;
+            }
+
             try
             {
+                company.CompanyName = company.CompanyName.Trim();
+                company.ContactPhone = company.ContactPhone.Trim();
+                company.ContactEmail = company.ContactEmail.Trim();
+
                 await _dbcontext.InsuranceCompanies.AddAsync(company, ct);
                 await _dbcontext.SaveChangesAsync(ct);
                 return company.InsuranceCompanyID > 0 ? company.InsuranceCompanyID : -1;
@@ -64,9 +76,19 @@ namespace CMSData.Repos.InsuranceCompany
                 return -1;
             }
         }
+
         public async Task<bool> UpdateInsuranceCompany(CMSEntities.InsuranceCompany company, CancellationToken ct = default)
         {
             if (company == null || company.InsuranceCompanyID <= 0)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(company.CompanyName) ||
+                string.IsNullOrWhiteSpace(company.ContactPhone) ||
+                string.IsNullOrWhiteSpace(company.ContactEmail) ||
+                company.CoveragePercentage < 0 ||
+                company.CoveragePercentage > 100)
             {
                 return false;
             }
@@ -81,8 +103,9 @@ namespace CMSData.Repos.InsuranceCompany
                     return false;
                 }
 
-                existing.ContactPhone = company.ContactPhone;
-                existing.ContactEmail = company.ContactEmail;
+                existing.CompanyName = company.CompanyName.Trim();
+                existing.ContactPhone = company.ContactPhone.Trim();
+                existing.ContactEmail = company.ContactEmail.Trim();
                 existing.CoveragePercentage = company.CoveragePercentage;
 
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
@@ -97,6 +120,7 @@ namespace CMSData.Repos.InsuranceCompany
                 return false;
             }
         }
+
         public async Task<bool> DeleteInsuranceCompany(int insuranceCompanyID, CancellationToken ct = default)
         {
             if (insuranceCompanyID <= 0)
@@ -118,6 +142,7 @@ namespace CMSData.Repos.InsuranceCompany
                 return false;
             }
         }
+
         public async Task<List<CMSEntities.InsuranceCompany>?> GetAllInsuranceCompanies(CancellationToken ct = default)
         {
             try
@@ -134,6 +159,7 @@ namespace CMSData.Repos.InsuranceCompany
                 return null;
             }
         }
+
         public async Task<CMSEntities.InsuranceCompany?> GetInsuranceCompanyByName(string companyName, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(companyName))
@@ -142,7 +168,8 @@ namespace CMSData.Repos.InsuranceCompany
             }
             try
             {
-                return await _dbcontext.InsuranceCompanies.AsNoTracking().FirstOrDefaultAsync(i => i.CompanyName == companyName, ct);
+                string cleanName = companyName.Trim();
+                return await _dbcontext.InsuranceCompanies.AsNoTracking().FirstOrDefaultAsync(i => i.CompanyName == cleanName, ct);
             }
             catch (OperationCanceledException)
             {
@@ -154,6 +181,7 @@ namespace CMSData.Repos.InsuranceCompany
                 return null;
             }
         }
+
         public async Task<bool> IsInsuranceCompanyExistsByName(string companyName, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(companyName))
@@ -162,7 +190,8 @@ namespace CMSData.Repos.InsuranceCompany
             }
             try
             {
-                return await _dbcontext.InsuranceCompanies.AsNoTracking().AnyAsync(i => i.CompanyName == companyName, ct);
+                string cleanName = companyName.Trim();
+                return await _dbcontext.InsuranceCompanies.AsNoTracking().AnyAsync(i => i.CompanyName == cleanName, ct);
             }
             catch (OperationCanceledException)
             {
@@ -174,6 +203,7 @@ namespace CMSData.Repos.InsuranceCompany
                 return false;
             }
         }
+
         public async Task<bool> IsInsuranceCompanyExistsByEmail(string email, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -182,8 +212,8 @@ namespace CMSData.Repos.InsuranceCompany
             }
             try
             {
-                return await _dbcontext.InsuranceCompanies.AsNoTracking().AnyAsync(i => i.ContactEmail == email, ct);
-
+                string cleanEmail = email.Trim();
+                return await _dbcontext.InsuranceCompanies.AsNoTracking().AnyAsync(i => i.ContactEmail == cleanEmail, ct);
             }
             catch (OperationCanceledException)
             {
@@ -195,6 +225,7 @@ namespace CMSData.Repos.InsuranceCompany
                 return false;
             }
         }
+
         public async Task<bool> IsInsuranceCompanyExistsByPhone(string phone, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(phone))
@@ -203,8 +234,8 @@ namespace CMSData.Repos.InsuranceCompany
             }
             try
             {
-                return await _dbcontext.InsuranceCompanies.AsNoTracking().AnyAsync(i => i.ContactPhone == phone, ct);
-
+                string cleanPhone = phone.Trim();
+                return await _dbcontext.InsuranceCompanies.AsNoTracking().AnyAsync(i => i.ContactPhone == cleanPhone, ct);
             }
             catch (OperationCanceledException)
             {

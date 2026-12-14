@@ -45,18 +45,13 @@ namespace CMSLogic.Specialty
                 return -1;
             }
 
+            if (!TryValidateAndNormalizeSpecialtyFields(specialty, nameof(AddNewSpecialty)))
+            {
+                return -1;
+            }
+
             try
             {
-                specialty.SpecialtyName = specialty.SpecialtyName?.Trim() ?? string.Empty;
-
-                if (string.IsNullOrWhiteSpace(specialty.SpecialtyName))
-                {
-                    _logger.LogToConsole(
-                        new ArgumentException("SpecialtyName is empty or whitespace", nameof(specialty.SpecialtyName)),
-                        $"SpecialtyServices.AddNewSpecialty: Validation failed (SpecialtyID = {specialty.SpecialtyID}, SpecialtyName = '{specialty.SpecialtyName}')");
-                    return -1;
-                }
-
                 return await _repo.AddNewSpecialty(specialty, ct);
             }
             catch (OperationCanceledException)
@@ -80,17 +75,13 @@ namespace CMSLogic.Specialty
                 return false;
             }
 
+            if (!TryValidateAndNormalizeSpecialtyFields(specialty, nameof(UpdateSpecialty)))
+            {
+                return false;
+            }
+
             try
             {
-                string normalizedName = specialty.SpecialtyName?.Trim() ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(normalizedName))
-                {
-                    _logger.LogToConsole(
-                        new ArgumentException("SpecialtyName is empty or whitespace", nameof(specialty.SpecialtyName)),
-                        $"SpecialtyServices.UpdateSpecialty: Validation failed (SpecialtyID = {specialty.SpecialtyID}, SpecialtyName = '{specialty.SpecialtyName}')");
-                    return false;
-                }
-
                 var existingSpecialty = await GetSpecialtyByID(specialty.SpecialtyID, ct);
                 if (existingSpecialty == null)
                 {
@@ -99,7 +90,6 @@ namespace CMSLogic.Specialty
                         $"SpecialtyServices.UpdateSpecialty: Specialty not found (SpecialtyID = {specialty.SpecialtyID})");
                     return false;
                 }
-
 
                 return await _repo.UpdateSpecialty(specialty, ct);
             }
@@ -171,6 +161,25 @@ namespace CMSLogic.Specialty
                 _logger.LogToConsole(ex, $"SpecialtyServices.GetSpecialtyByID Failed (SpecialtyID = {specialtyID})");
                 return null;
             }
+        }
+
+        private bool TryValidateAndNormalizeSpecialtyFields(CMSEntities.Specialty specialty, string operationName)
+        {
+            string normalizedName = specialty.SpecialtyName?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(normalizedName) || normalizedName.Length > 100)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("SpecialtyName is required and must be 100 characters or fewer.", nameof(specialty.SpecialtyName)),
+                    $"SpecialtyServices.{operationName}: Validation failed (SpecialtyID = {specialty.SpecialtyID}, SpecialtyNameLength = {normalizedName.Length})");
+                return false;
+            }
+
+            specialty.SpecialtyName = normalizedName;
+            specialty.Description = string.IsNullOrWhiteSpace(specialty.Description)
+                ? null
+                : specialty.Description.Trim();
+
+            return true;
         }
     }
 }

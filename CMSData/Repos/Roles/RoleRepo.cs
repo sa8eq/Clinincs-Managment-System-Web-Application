@@ -2,7 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,31 +11,40 @@ namespace CMSData.Repos.Roles
     {
         private readonly CMSDbContext _dbcontext;
         private readonly clsConsoleLogger _logger;
+
         public RoleRepo(CMSDbContext dbcontext, clsConsoleLogger logger)
         {
             _dbcontext = dbcontext;
             _logger = logger;
         }
+
         public async Task<Role?> GetRoleByID(int id, CancellationToken ct = default)
         {
-            if(id<=0)
+            if (id <= 0)
             {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(id), id, "RoleID must be greater than zero."),
+                    $"Invalid RoleID in RoleRepo.GetRoleByID (id = {id})");
                 return null;
             }
+
             try
             {
-                return await _dbcontext.Roles.AsNoTracking().FirstOrDefaultAsync(i=>i.RoleID == id, ct);
-            } 
-            catch(OperationCanceledException)
+                return await _dbcontext.Roles
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(i => i.RoleID == id, ct);
+            }
+            catch (OperationCanceledException)
             {
                 throw;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"GetRoleByID Error for Getting Role With ID {id}");
                 return null;
             }
         }
+
         public async Task<List<Role>> GetAllRoles(CancellationToken ct = default)
         {
             try

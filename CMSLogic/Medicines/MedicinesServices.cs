@@ -131,10 +131,10 @@ namespace CMSLogic.Medicnes
         {
             med.MedicineName = med.MedicineName.Trim();
             med.ActiveIngredient = string.IsNullOrWhiteSpace(med.ActiveIngredient)
-                ? med.ActiveIngredient
+                ? null
                 : med.ActiveIngredient.Trim();
             med.Form = string.IsNullOrWhiteSpace(med.Form)
-                ? med.Form
+                ? null
                 : med.Form.Trim();
         }
 
@@ -156,11 +156,34 @@ namespace CMSLogic.Medicnes
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(med.MedicineName))
+            string normalizedName = med.MedicineName?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(normalizedName) || normalizedName.Length > 100)
             {
                 _logger.LogToConsole(
-                    new ArgumentException("MedicineName cannot be empty.", nameof(med.MedicineName)),
-                    "Invalid MedicineName in MedicinesServices");
+                    new ArgumentException("MedicineName is required and must be 100 characters or fewer.", nameof(med.MedicineName)),
+                    $"Invalid MedicineName in MedicinesServices (Length = {normalizedName.Length})");
+                return false;
+            }
+
+            string? normalizedIngredient = string.IsNullOrWhiteSpace(med.ActiveIngredient)
+                ? null
+                : med.ActiveIngredient.Trim();
+            if (normalizedIngredient != null && normalizedIngredient.Length > 100)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("ActiveIngredient must be 100 characters or fewer when provided.", nameof(med.ActiveIngredient)),
+                    $"Invalid ActiveIngredient length in MedicinesServices (Length = {normalizedIngredient.Length})");
+                return false;
+            }
+
+            string? normalizedForm = string.IsNullOrWhiteSpace(med.Form)
+                ? null
+                : med.Form.Trim();
+            if (normalizedForm != null && normalizedForm.Length > 50)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Form must be 50 characters or fewer when provided.", nameof(med.Form)),
+                    $"Invalid Form length in MedicinesServices (Length = {normalizedForm.Length})");
                 return false;
             }
 

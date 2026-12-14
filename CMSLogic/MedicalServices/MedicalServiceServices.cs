@@ -76,6 +76,7 @@ namespace CMSLogic.MedicalServices
             try
             {
                 serv.ServiceName = serv.ServiceName!.Trim();
+                serv.Price = Math.Round(serv.Price, 2, MidpointRounding.AwayFromZero);
                 return await _repo.AddNewMedicalService(serv, ct);
             }
             catch (OperationCanceledException)
@@ -97,6 +98,7 @@ namespace CMSLogic.MedicalServices
             try
             {
                 serv.ServiceName = serv.ServiceName!.Trim();
+                serv.Price = Math.Round(serv.Price, 2, MidpointRounding.AwayFromZero);
                 return await _repo.UpdateMedicalService(serv, ct);
             }
             catch (OperationCanceledException)
@@ -170,11 +172,12 @@ namespace CMSLogic.MedicalServices
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(serv.ServiceName))
+            string serviceName = serv.ServiceName?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(serviceName) || serviceName.Length > 100)
             {
                 _logger.LogToConsole(
-                    new ArgumentException("ServiceName cannot be empty.", nameof(serv.ServiceName)),
-                    "Invalid ServiceName in MedicalServiceServices");
+                    new ArgumentException("ServiceName is required and must be 100 characters or fewer.", nameof(serv.ServiceName)),
+                    $"Invalid ServiceName in MedicalServiceServices (Length = {serviceName.Length})");
                 return false;
             }
 

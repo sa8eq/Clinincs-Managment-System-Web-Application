@@ -11,7 +11,7 @@ namespace CMSLogic.Roles
 {
     public class RoleServices
     {
-        private readonly RoleRepo _repo; 
+        private readonly RoleRepo _repo;
         private readonly clsConsoleLogger _logger;
 
         public RoleServices(RoleRepo repo, clsConsoleLogger logger)
@@ -64,7 +64,7 @@ namespace CMSLogic.Roles
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, "RoleServices.GetAllRows Failed");
+                _logger.LogToConsole(ex, "RoleServices.GetAllRoles Failed");
                 return new List<Role>();
             }
         }

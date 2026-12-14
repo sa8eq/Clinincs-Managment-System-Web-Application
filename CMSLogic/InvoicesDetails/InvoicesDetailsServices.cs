@@ -43,6 +43,9 @@ namespace CMSLogic.InvoicesDetails
 
             try
             {
+                inD.Price = Math.Round(inD.Price, 2, MidpointRounding.AwayFromZero);
+                inD.LineTotal = Math.Round(inD.LineTotal, 2, MidpointRounding.AwayFromZero);
+
                 return await _repo.AddNewInvoiceDetail(inD, ct);
             }
             catch (OperationCanceledException)
@@ -81,6 +84,9 @@ namespace CMSLogic.InvoicesDetails
 
             try
             {
+                inD.Price = Math.Round(inD.Price, 2, MidpointRounding.AwayFromZero);
+                inD.LineTotal = Math.Round(inD.LineTotal, 2, MidpointRounding.AwayFromZero);
+
                 return await _repo.UpdateInvoiceDetail(inD, ct);
             }
             catch (OperationCanceledException)
@@ -215,13 +221,20 @@ namespace CMSLogic.InvoicesDetails
             if (inD.Quantity.HasValue)
             {
                 decimal expectedTotal = inD.Quantity.Value * inD.Price;
-                if (inD.LineTotal != expectedTotal)
+                if (Math.Abs(inD.LineTotal - expectedTotal) > 0.01m)
                 {
                     _logger.LogToConsole(
                         new ArgumentException($"LineTotal ({inD.LineTotal}) does not match Quantity * Price ({expectedTotal})."),
                         $"LineTotal mismatch in InvoicesDetailsServices.{methodName} (InvoiceDetailID = {inD.InvoiceDetailID})");
                     return false;
                 }
+            }
+            else if (Math.Abs(inD.LineTotal - inD.Price) > 0.01m)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException($"LineTotal ({inD.LineTotal}) does not match Price ({inD.Price}) when Quantity is null."),
+                    $"LineTotal mismatch in InvoicesDetailsServices.{methodName} (InvoiceDetailID = {inD.InvoiceDetailID})");
+                return false;
             }
 
             return true;

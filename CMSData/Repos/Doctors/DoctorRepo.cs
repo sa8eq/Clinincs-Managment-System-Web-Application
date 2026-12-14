@@ -13,11 +13,13 @@ namespace CMSData.Repos.Doctors
     {
         private readonly CMSDbContext _dbcontext;
         private readonly clsConsoleLogger _logger;
+
         public DoctorRepo(CMSDbContext dbContext, clsConsoleLogger logger)
         {
             _dbcontext = dbContext;
             _logger = logger;
         }
+
         public async Task<Doctor?> GetDoctorByID(int doctorID, CancellationToken ct = default)
         {
             if (doctorID <= 0)
@@ -27,8 +29,8 @@ namespace CMSData.Repos.Doctors
             try
             {
                 return await _dbcontext.Doctors
-            .AsNoTracking()
-            .FirstOrDefaultAsync(d => d.DoctorID == doctorID, ct);
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(d => d.DoctorID == doctorID, ct);
             }
             catch (OperationCanceledException)
             {
@@ -40,9 +42,10 @@ namespace CMSData.Repos.Doctors
                 return null;
             }
         }
+
         public async Task<int> AddNewDoctor(Doctor doc, CancellationToken ct = default)
         {
-            if (doc == null || string.IsNullOrWhiteSpace(doc.LicenseNumber))
+            if (doc == null || doc.PersonID <= 0 || doc.SpecialtyID <= 0 || string.IsNullOrWhiteSpace(doc.LicenseNumber))
                 return -1;
 
             try
@@ -51,14 +54,14 @@ namespace CMSData.Repos.Doctors
                 {
                     PersonID = doc.PersonID,
                     SpecialtyID = doc.SpecialtyID,
-                    LicenseNumber = doc.LicenseNumber,
+                    LicenseNumber = doc.LicenseNumber.Trim(),
                     HireDate = doc.HireDate,
                     IsActive = doc.IsActive
                 };
 
                 await _dbcontext.Doctors.AddAsync(newDoctor, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return newDoctor.DoctorID;
+                return newDoctor.DoctorID > 0 ? newDoctor.DoctorID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -70,9 +73,10 @@ namespace CMSData.Repos.Doctors
                 return -1;
             }
         }
+
         public async Task<bool> UpdateDoctor(Doctor doc, CancellationToken ct = default)
         {
-            if (doc == null || doc.DoctorID <= 0)
+            if (doc == null || doc.DoctorID <= 0 || doc.PersonID <= 0 || doc.SpecialtyID <= 0 || string.IsNullOrWhiteSpace(doc.LicenseNumber))
             {
                 return false;
             }
@@ -80,16 +84,18 @@ namespace CMSData.Repos.Doctors
             try
             {
                 var ndoc = await _dbcontext.Doctors.FirstOrDefaultAsync(d => d.DoctorID == doc.DoctorID, ct);
-                if(ndoc==null)
+                if (ndoc == null)
                 {
                     return false;
                 }
+
+                ndoc.PersonID = doc.PersonID;
                 ndoc.SpecialtyID = doc.SpecialtyID;
-                ndoc.LicenseNumber = doc.LicenseNumber;
+                ndoc.LicenseNumber = doc.LicenseNumber.Trim();
+                ndoc.HireDate = doc.HireDate;
                 ndoc.IsActive = doc.IsActive;
 
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
-
             }
             catch (OperationCanceledException)
             {
@@ -101,6 +107,7 @@ namespace CMSData.Repos.Doctors
                 return false;
             }
         }
+
         public async Task<bool> DeleteDoctor(int doctorID, CancellationToken ct = default)
         {
             if (doctorID <= 0)
@@ -124,7 +131,8 @@ namespace CMSData.Repos.Doctors
                 return false;
             }
         }
-        public async Task <List<DoctorsListDTO>?> GetAllDoctors(CancellationToken ct = default)
+
+        public async Task<List<DoctorsListDTO>?> GetAllDoctors(CancellationToken ct = default)
         {
             try
             {
@@ -140,6 +148,7 @@ namespace CMSData.Repos.Doctors
                 return null;
             }
         }
+
         public async Task<bool> IsDoctorExistsByLicenseNumber(string licenseNumber, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(licenseNumber))
@@ -165,17 +174,20 @@ namespace CMSData.Repos.Doctors
                 return false;
             }
         }
+
         public async Task<Doctor?> GetDoctorByLicenseNumber(string licenseNumber, CancellationToken ct = default)
         {
-            
-
             if (string.IsNullOrWhiteSpace(licenseNumber))
             {
                 return null;
             }
             try
             {
-                return await _dbcontext.Doctors.AsNoTracking().FirstOrDefaultAsync(d => d.LicenseNumber == licenseNumber, ct);
+                string cleanLicense = licenseNumber.Trim();
+
+                return await _dbcontext.Doctors
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(d => d.LicenseNumber == cleanLicense, ct);
             }
             catch (OperationCanceledException)
             {

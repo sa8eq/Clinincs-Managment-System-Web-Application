@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using CMSEntities;
@@ -30,11 +29,28 @@ namespace CMSData.Repos.Medicines
                 return -1;
             }
 
+            if (string.IsNullOrWhiteSpace(med.MedicineName))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("MedicineName is required.", nameof(med.MedicineName)),
+                    $"Invalid MedicineName in MedicineRepo.AddNewMedicine (MedicineName = '{med.MedicineName}')");
+                return -1;
+            }
+
             try
             {
+                med.MedicineName = med.MedicineName.Trim();
+                med.ActiveIngredient = string.IsNullOrWhiteSpace(med.ActiveIngredient)
+                    ? null
+                    : med.ActiveIngredient.Trim();
+                med.Form = string.IsNullOrWhiteSpace(med.Form)
+                    ? null
+                    : med.Form.Trim();
+
                 await _dbcontext.Medicines.AddAsync(med, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return med.MedicineID;
+
+                return med.MedicineID > 0 ? med.MedicineID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -59,19 +75,34 @@ namespace CMSData.Repos.Medicines
                 return false;
             }
 
+            if (string.IsNullOrWhiteSpace(med.MedicineName))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("MedicineName is required.", nameof(med.MedicineName)),
+                    $"Invalid MedicineName in MedicineRepo.UpdateMedicine (MedicineID = {med.MedicineID})");
+                return false;
+            }
+
             try
             {
-                Medicine? oldMed = await _dbcontext.Medicines.FirstOrDefaultAsync(i => i.MedicineID == med.MedicineID, ct);
+                Medicine? oldMed = await _dbcontext.Medicines
+                    .FirstOrDefaultAsync(i => i.MedicineID == med.MedicineID, ct);
+
                 if (oldMed == null)
                 {
                     _logger.LogToConsole(
-                new KeyNotFoundException($"Medicine with ID {med.MedicineID} was not found."),
-                $"Medicine not found in MedicineRepo.UpdateMedicine (MedicineID = {med.MedicineID})");
+                        new KeyNotFoundException($"Medicine with ID {med.MedicineID} was not found."),
+                        $"Medicine not found in MedicineRepo.UpdateMedicine (MedicineID = {med.MedicineID})");
                     return false;
                 }
-                oldMed.MedicineName = med.MedicineName;
-                oldMed.ActiveIngredient = med.ActiveIngredient;
-                oldMed.Form = med.Form;
+
+                oldMed.MedicineName = med.MedicineName.Trim();
+                oldMed.ActiveIngredient = string.IsNullOrWhiteSpace(med.ActiveIngredient)
+                    ? null
+                    : med.ActiveIngredient.Trim();
+                oldMed.Form = string.IsNullOrWhiteSpace(med.Form)
+                    ? null
+                    : med.Form.Trim();
 
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
@@ -98,7 +129,9 @@ namespace CMSData.Repos.Medicines
 
             try
             {
-                return await _dbcontext.Medicines.Where(i => i.MedicineID == medID).ExecuteDeleteAsync(ct) > 0;
+                return await _dbcontext.Medicines
+                    .Where(i => i.MedicineID == medID)
+                    .ExecuteDeleteAsync(ct) > 0;
             }
             catch (OperationCanceledException)
             {
@@ -123,7 +156,10 @@ namespace CMSData.Repos.Medicines
 
             try
             {
-                return await _dbcontext.Medicines.AsNoTracking().Include(i=>i.PrescriptionDetails).FirstOrDefaultAsync(i=>i.MedicineID == medID,ct);
+                return await _dbcontext.Medicines
+                    .AsNoTracking()
+                    .Include(i => i.PrescriptionDetails)
+                    .FirstOrDefaultAsync(i => i.MedicineID == medID, ct);
             }
             catch (OperationCanceledException)
             {
@@ -140,7 +176,10 @@ namespace CMSData.Repos.Medicines
         {
             try
             {
-                return await _dbcontext.Medicines.AsNoTracking().Include(i => i.PrescriptionDetails).ToListAsync(ct);
+                return await _dbcontext.Medicines
+                    .AsNoTracking()
+                    .Include(i => i.PrescriptionDetails)
+                    .ToListAsync(ct);
             }
             catch (OperationCanceledException)
             {

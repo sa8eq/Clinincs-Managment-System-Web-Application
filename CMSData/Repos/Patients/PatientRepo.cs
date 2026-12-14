@@ -2,9 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,6 +12,7 @@ namespace CMSData.Repos.Patients
     {
         private readonly CMSDbContext _dbcontext;
         private readonly clsConsoleLogger _logger;
+
         public PatientRepo(CMSDbContext dbcontext, clsConsoleLogger logger)
         {
             _dbcontext = dbcontext;
@@ -29,10 +28,11 @@ namespace CMSData.Repos.Patients
                     $"Invalid Id in PatientRepo.GetPatientByID (Id = {id})");
                 return null;
             }
+
             try
             {
                 return await _dbcontext.Patients
-                    .AsNoTracking() 
+                    .AsNoTracking()
                     .Include(p => p.Person)
                     .FirstOrDefaultAsync(p => p.PatientID == id, ct);
             }
@@ -56,11 +56,38 @@ namespace CMSData.Repos.Patients
                     "Patient object is null in PatientRepo.AddNewPatient");
                 return -1;
             }
+
+            if (patient.PersonID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(patient.PersonID), patient.PersonID, "PersonID must be greater than zero."),
+                    $"Invalid PersonID in PatientRepo.AddNewPatient (PersonID = {patient.PersonID})");
+                return -1;
+            }
+
+            if (string.IsNullOrWhiteSpace(patient.BloodType) || string.IsNullOrWhiteSpace(patient.EmergencyContactPhone))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("BloodType and EmergencyContactPhone are required."),
+                    $"Missing required patient fields in PatientRepo.AddNewPatient (PersonID = {patient.PersonID})");
+                return -1;
+            }
+
             try
             {
+                patient.BloodType = patient.BloodType.Trim();
+                patient.EmergencyContactPhone = patient.EmergencyContactPhone.Trim();
+                patient.InsurancePolicyNumber = string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber)
+                    ? null
+                    : patient.InsurancePolicyNumber.Trim();
+                patient.InsuranceCompanyID = patient.InsuranceCompanyID.HasValue && patient.InsuranceCompanyID.Value > 0
+                    ? patient.InsuranceCompanyID
+                    : null;
+
                 await _dbcontext.Patients.AddAsync(patient, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return patient.PatientID;
+
+                return patient.PatientID > 0 ? patient.PatientID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -84,17 +111,36 @@ namespace CMSData.Repos.Patients
                     $"Invalid Patient data in PatientRepo.UpdatePatient (PatientID = {patient?.PatientID})");
                 return false;
             }
+
+            if (string.IsNullOrWhiteSpace(patient.BloodType) || string.IsNullOrWhiteSpace(patient.EmergencyContactPhone))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("BloodType and EmergencyContactPhone are required."),
+                    $"Missing required patient fields in PatientRepo.UpdatePatient (PatientID = {patient.PatientID})");
+                return false;
+            }
+
             try
             {
-                var pat = await _dbcontext.Patients.FirstOrDefaultAsync(p => p.PatientID == patient.PatientID, ct);
+                var pat = await _dbcontext.Patients
+                    .FirstOrDefaultAsync(p => p.PatientID == patient.PatientID, ct);
+
                 if (pat == null)
                 {
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Patient with ID {patient.PatientID} was not found."),
+                        $"Patient not found in PatientRepo.UpdatePatient (PatientID = {patient.PatientID})");
                     return false;
                 }
-                pat.BloodType = patient.BloodType;
-                pat.InsuranceCompanyID = patient.InsuranceCompanyID;
-                pat.InsurancePolicyNumber = patient.InsurancePolicyNumber;
-                pat.EmergencyContactPhone = patient.EmergencyContactPhone;
+
+                pat.BloodType = patient.BloodType.Trim();
+                pat.EmergencyContactPhone = patient.EmergencyContactPhone.Trim();
+                pat.InsurancePolicyNumber = string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber)
+                    ? null
+                    : patient.InsurancePolicyNumber.Trim();
+                pat.InsuranceCompanyID = patient.InsuranceCompanyID.HasValue && patient.InsuranceCompanyID.Value > 0
+                    ? patient.InsuranceCompanyID
+                    : null;
 
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
@@ -121,7 +167,9 @@ namespace CMSData.Repos.Patients
 
             try
             {
-                return await _dbcontext.Patients.Where(p => p.PatientID == id).ExecuteDeleteAsync(ct) > 0;
+                return await _dbcontext.Patients
+                    .Where(p => p.PatientID == id)
+                    .ExecuteDeleteAsync(ct) > 0;
             }
             catch (OperationCanceledException)
             {
@@ -138,18 +186,20 @@ namespace CMSData.Repos.Patients
         {
             try
             {
-                return await _dbcontext.Patients.AsNoTracking()
-                    .Select(p=> new PatientListDTO
+                return await _dbcontext.Patients
+                    .AsNoTracking()
+                    .Select(p => new PatientListDTO
                     {
                         PatientID = p.PatientID,
                         FullName = (p.Person.FirstName + " " + p.Person.SecondName + " " + p.Person.ThirdName + " " + p.Person.LastName).Trim(),
                         BloodType = p.BloodType ?? string.Empty,
                         InsuranceCompanyName = p.InsuranceCompany != null
-                    ? p.InsuranceCompany.CompanyName
-                    : null,
+                            ? p.InsuranceCompany.CompanyName
+                            : null,
                         InsurancePolicyNumber = p.InsurancePolicyNumber,
                         EmergencyContactPhone = p.EmergencyContactPhone ?? string.Empty
-                    }).ToListAsync(ct);
+                    })
+                    .ToListAsync(ct);
             }
             catch (OperationCanceledException)
             {
@@ -171,9 +221,13 @@ namespace CMSData.Repos.Patients
                     $"Invalid PersonID in PatientRepo.GetPatientByPersonID (PersonID = {personID})");
                 return null;
             }
+
             try
             {
-                return await _dbcontext.Patients.AsNoTracking().Include(p=>p.Person).FirstOrDefaultAsync(p => p.PersonID == personID, ct);
+                return await _dbcontext.Patients
+                    .AsNoTracking()
+                    .Include(p => p.Person)
+                    .FirstOrDefaultAsync(p => p.PersonID == personID, ct);
             }
             catch (OperationCanceledException)
             {
@@ -195,9 +249,14 @@ namespace CMSData.Repos.Patients
                     $"Invalid PolicyNumber in PatientRepo.GetPatientByInsurancePolicyNumber (PolicyNumber = '{policyNumber}')");
                 return null;
             }
+
             try
             {
-                return await _dbcontext.Patients.AsNoTracking().Include(p=>p.Person).FirstOrDefaultAsync(p => p.InsurancePolicyNumber == policyNumber, ct);
+                string cleanPolicyNumber = policyNumber.Trim();
+                return await _dbcontext.Patients
+                    .AsNoTracking()
+                    .Include(p => p.Person)
+                    .FirstOrDefaultAsync(p => p.InsurancePolicyNumber == cleanPolicyNumber, ct);
             }
             catch (OperationCanceledException)
             {
@@ -219,9 +278,11 @@ namespace CMSData.Repos.Patients
                     $"Invalid PersonID in PatientRepo.IsPatientExistsByPersonID (PersonID = {personID})");
                 return false;
             }
+
             try
             {
-                return await _dbcontext.Patients.AnyAsync(p => p.PersonID == personID, ct);
+                return await _dbcontext.Patients
+                    .AnyAsync(p => p.PersonID == personID, ct);
             }
             catch (OperationCanceledException)
             {
@@ -243,9 +304,12 @@ namespace CMSData.Repos.Patients
                     $"Invalid PolicyNumber in PatientRepo.IsPatientExistsByInsurancePolicyNumber (PolicyNumber = '{policyNumber}')");
                 return false;
             }
+
             try
             {
-                return await _dbcontext.Patients.AnyAsync(p => p.InsurancePolicyNumber == policyNumber, ct);
+                string cleanPolicyNumber = policyNumber.Trim();
+                return await _dbcontext.Patients
+                    .AnyAsync(p => p.InsurancePolicyNumber == cleanPolicyNumber, ct);
             }
             catch (OperationCanceledException)
             {

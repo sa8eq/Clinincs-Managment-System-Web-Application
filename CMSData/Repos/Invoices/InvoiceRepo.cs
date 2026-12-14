@@ -29,11 +29,24 @@ namespace CMSData.Repos.Invoices
                 return -1;
             }
 
+            if (invoice.TotalAmount < 0 || invoice.InsuranceCoveredAmount < 0 || invoice.PatientShareAmount < 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(invoice), "Invoice amounts cannot be negative."),
+                    $"Invalid amounts in InvoiceRepo.AddNewInvoice (Total = {invoice.TotalAmount}, Insurance = {invoice.InsuranceCoveredAmount}, PatientShare = {invoice.PatientShareAmount})");
+                return -1;
+            }
+
             try
             {
+                invoice.VisitID = invoice.VisitID.HasValue && invoice.VisitID.Value > 0 ? invoice.VisitID : null;
+                invoice.AppointmentID = invoice.AppointmentID.HasValue && invoice.AppointmentID.Value > 0 ? invoice.AppointmentID : null;
+                invoice.PaymentStatus = string.IsNullOrWhiteSpace(invoice.PaymentStatus) ? null : invoice.PaymentStatus.Trim();
+
                 await _dbcontext.Invoices.AddAsync(invoice, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return invoice.InvoiceID;
+
+                return invoice.InvoiceID > 0 ? invoice.InvoiceID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -58,6 +71,14 @@ namespace CMSData.Repos.Invoices
                 return false;
             }
 
+            if (invoice.TotalAmount < 0 || invoice.InsuranceCoveredAmount < 0 || invoice.PatientShareAmount < 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(invoice), "Invoice amounts cannot be negative."),
+                    $"Invalid amounts in InvoiceRepo.UpdateInvoice (InvoiceID = {invoice.InvoiceID})");
+                return false;
+            }
+
             try
             {
                 Invoice? existing = await _dbcontext.Invoices
@@ -71,11 +92,12 @@ namespace CMSData.Repos.Invoices
                     return false;
                 }
 
-
+                existing.VisitID = invoice.VisitID.HasValue && invoice.VisitID.Value > 0 ? invoice.VisitID : null;
+                existing.AppointmentID = invoice.AppointmentID.HasValue && invoice.AppointmentID.Value > 0 ? invoice.AppointmentID : null;
                 existing.TotalAmount = invoice.TotalAmount;
                 existing.InsuranceCoveredAmount = invoice.InsuranceCoveredAmount;
                 existing.PatientShareAmount = invoice.PatientShareAmount;
-                existing.PaymentStatus = invoice.PaymentStatus;
+                existing.PaymentStatus = string.IsNullOrWhiteSpace(invoice.PaymentStatus) ? null : invoice.PaymentStatus.Trim();
 
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
@@ -100,10 +122,10 @@ namespace CMSData.Repos.Invoices
                 return false;
             }
 
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
+
             try
             {
-                await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
-
                 await _dbcontext.InvoiceDetails
                     .Where(d => d.InvoiceID == invoiceID)
                     .ExecuteDeleteAsync(ct);
@@ -127,6 +149,15 @@ namespace CMSData.Repos.Invoices
             }
             catch (Exception ex)
             {
+                try
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                }
+                catch
+                {
+                    // Ignore rollback failure and log original exception
+                }
+
                 _logger.LogToConsole(ex, $"Error in InvoiceRepo.DeleteInvoice (InvoiceID = {invoiceID})");
                 return false;
             }
@@ -147,9 +178,9 @@ namespace CMSData.Repos.Invoices
                 return await _dbcontext.Invoices
                     .Include(i => i.Appointment)
                         .ThenInclude(a => a!.Patient)
-                        .ThenInclude(a=>a.Person)
+                        .ThenInclude(a => a.Person)
                     .Include(i => i.Visit)
-                    .Include(i=>i.InvoiceDetails)
+                    .Include(i => i.InvoiceDetails)
                     .AsNoTracking()
                     .FirstOrDefaultAsync(i => i.InvoiceID == invoiceID, ct);
             }
@@ -181,7 +212,7 @@ namespace CMSData.Repos.Invoices
                         .ThenInclude(a => a!.Patient)
                         .ThenInclude(a => a.Person)
                     .Include(i => i.Visit)
-                    .Include(i=>i.InvoiceDetails)
+                    .Include(i => i.InvoiceDetails)
                     .AsNoTracking()
                     .FirstOrDefaultAsync(i => i.AppointmentID == appointmentID, ct);
             }
@@ -205,7 +236,7 @@ namespace CMSData.Repos.Invoices
                         .ThenInclude(a => a!.Patient)
                         .ThenInclude(a => a.Person)
                     .Include(i => i.Visit)
-                    .Include(i=>i.InvoiceDetails)
+                    .Include(i => i.InvoiceDetails)
                     .AsNoTracking()
                     .ToListAsync(ct);
             }
@@ -234,9 +265,10 @@ namespace CMSData.Repos.Invoices
 
             try
             {
+                string cleanStatus = paymentStatus.Trim();
                 int rowsAffected = await _dbcontext.Invoices
                     .Where(i => i.InvoiceID == invoiceID)
-                    .ExecuteUpdateAsync(s => s.SetProperty(i => i.PaymentStatus, paymentStatus), ct);
+                    .ExecuteUpdateAsync(s => s.SetProperty(i => i.PaymentStatus, cleanStatus), ct);
 
                 return rowsAffected > 0;
             }

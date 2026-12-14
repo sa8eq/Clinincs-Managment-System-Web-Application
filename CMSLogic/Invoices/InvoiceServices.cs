@@ -1,8 +1,8 @@
 ﻿using CMSData.Repos.Invoices;
-using CMSData.Repos.InvoicesDetails;
 using CMSEntities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,13 +13,55 @@ namespace CMSLogic.Invoices
         private readonly InvoiceRepo _repo;
         private readonly clsConsoleLogger _logger;
 
-        public InvoiceServices(InvoiceRepo repo, InvoiceDetailsRepo invRepo, clsConsoleLogger logger)
+        public InvoiceServices(InvoiceRepo repo, clsConsoleLogger logger)
         {
             _repo = repo;
             _logger = logger;
         }
 
-        public async Task<int> AddNewInvoice(Invoice invoice, CancellationToken ct = default)
+        public void CalculateInvoiceAmounts(
+            Invoice invoice,
+            IEnumerable<InvoiceDetail>? details,
+            decimal coveragePercentage = 0m)
+        {
+            if (invoice == null)
+                throw new ArgumentNullException(nameof(invoice));
+
+            if (coveragePercentage < 0m || coveragePercentage > 100m)
+                throw new ArgumentOutOfRangeException(nameof(coveragePercentage), coveragePercentage, "Coverage percentage must be between 0 and 100.");
+
+            decimal totalAmount = 0m;
+            if (details != null)
+            {
+                foreach (var item in details)
+                {
+                    decimal price = Math.Round(item.Price, 2, MidpointRounding.AwayFromZero);
+                    decimal lineTotal = item.Quantity.HasValue
+                        ? Math.Round(item.Quantity.Value * price, 2, MidpointRounding.AwayFromZero)
+                        : Math.Round(price, 2, MidpointRounding.AwayFromZero);
+
+                    item.Price = price;
+                    item.LineTotal = lineTotal;
+                    totalAmount += lineTotal;
+                }
+            }
+
+            invoice.TotalAmount = Math.Round(totalAmount, 2, MidpointRounding.AwayFromZero);
+            invoice.InsuranceCoveredAmount = Math.Round(
+                invoice.TotalAmount * (coveragePercentage / 100m),
+                2,
+                MidpointRounding.AwayFromZero);
+            invoice.PatientShareAmount = Math.Round(
+                invoice.TotalAmount - invoice.InsuranceCoveredAmount,
+                2,
+                MidpointRounding.AwayFromZero);
+        }
+
+        public async Task<int> AddNewInvoice(
+            Invoice invoice,
+            CancellationToken ct = default,
+            IEnumerable<InvoiceDetail>? details = null,
+            decimal? coveragePercentage = null)
         {
             if (invoice == null)
             {
@@ -29,13 +71,31 @@ namespace CMSLogic.Invoices
                 return -1;
             }
 
-            if (!ValidateOptionalIds(invoice, "AddNewInvoice") || !ValidateFinancialAndStatus(invoice, "AddNewInvoice"))
-            {
-                return -1;
-            }
-
             try
             {
+                if (coveragePercentage.HasValue || details != null)
+                {
+                    CalculateInvoiceAmounts(invoice, details, coveragePercentage ?? 0m);
+                }
+
+                if (invoice.InvoiceDate == default)
+                {
+                    _logger.LogToConsole(
+                        new ArgumentException("InvoiceDate is required.", nameof(invoice.InvoiceDate)),
+                        "Invalid InvoiceDate in InvoiceServices.AddNewInvoice");
+                    return -1;
+                }
+
+                if (!ValidateOptionalIds(invoice, "AddNewInvoice") || !ValidateFinancialAndStatus(invoice, "AddNewInvoice"))
+                {
+                    return -1;
+                }
+
+                if (!string.IsNullOrEmpty(invoice.PaymentStatus))
+                {
+                    invoice.PaymentStatus = invoice.PaymentStatus.Trim();
+                }
+
                 return await _repo.AddNewInvoice(invoice, ct);
             }
             catch (OperationCanceledException)
@@ -49,7 +109,11 @@ namespace CMSLogic.Invoices
             }
         }
 
-        public async Task<bool> UpdateInvoice(Invoice invoice, CancellationToken ct = default)
+        public async Task<bool> UpdateInvoice(
+            Invoice invoice,
+            CancellationToken ct = default,
+            IEnumerable<InvoiceDetail>? details = null,
+            decimal? coveragePercentage = null)
         {
             if (invoice == null)
             {
@@ -67,13 +131,31 @@ namespace CMSLogic.Invoices
                 return false;
             }
 
-            if (!ValidateFinancialAndStatus(invoice, "UpdateInvoice"))
-            {
-                return false;
-            }
-
             try
             {
+                if (coveragePercentage.HasValue || details != null)
+                {
+                    CalculateInvoiceAmounts(invoice, details, coveragePercentage ?? 0m);
+                }
+
+                if (invoice.InvoiceDate == default)
+                {
+                    _logger.LogToConsole(
+                        new ArgumentException("InvoiceDate is required.", nameof(invoice.InvoiceDate)),
+                        $"Invalid InvoiceDate in InvoiceServices.UpdateInvoice (InvoiceID = {invoice.InvoiceID})");
+                    return false;
+                }
+
+                if (!ValidateOptionalIds(invoice, "UpdateInvoice") || !ValidateFinancialAndStatus(invoice, "UpdateInvoice"))
+                {
+                    return false;
+                }
+
+                if (!string.IsNullOrEmpty(invoice.PaymentStatus))
+                {
+                    invoice.PaymentStatus = invoice.PaymentStatus.Trim();
+                }
+
                 return await _repo.UpdateInvoice(invoice, ct);
             }
             catch (OperationCanceledException)
@@ -189,7 +271,8 @@ namespace CMSLogic.Invoices
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(paymentStatus) || paymentStatus.Length > 20)
+            string cleanStatus = paymentStatus?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(cleanStatus) || cleanStatus.Length > 20)
             {
                 _logger.LogToConsole(
                     new ArgumentException("PaymentStatus is required and must be 20 characters or fewer.", nameof(paymentStatus)),
@@ -199,7 +282,7 @@ namespace CMSLogic.Invoices
 
             try
             {
-                return await _repo.UpdatePaymentStatus(invoiceID, paymentStatus, ct);
+                return await _repo.UpdatePaymentStatus(invoiceID, cleanStatus, ct);
             }
             catch (OperationCanceledException)
             {
@@ -243,7 +326,8 @@ namespace CMSLogic.Invoices
                 return false;
             }
 
-            if (invoice.InsuranceCoveredAmount + invoice.PatientShareAmount != invoice.TotalAmount)
+            decimal sumOfShares = invoice.InsuranceCoveredAmount + invoice.PatientShareAmount;
+            if (Math.Abs(sumOfShares - invoice.TotalAmount) > 0.01m)
             {
                 _logger.LogToConsole(
                     new ArgumentException($"InsuranceCoveredAmount ({invoice.InsuranceCoveredAmount}) + PatientShareAmount ({invoice.PatientShareAmount}) must equal TotalAmount ({invoice.TotalAmount})."),
@@ -251,7 +335,8 @@ namespace CMSLogic.Invoices
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(invoice.PaymentStatus) && invoice.PaymentStatus.Length > 20)
+            string cleanStatus = invoice.PaymentStatus?.Trim() ?? string.Empty;
+            if (cleanStatus.Length > 20)
             {
                 _logger.LogToConsole(
                     new ArgumentException("PaymentStatus cannot exceed 20 characters.", nameof(invoice.PaymentStatus)),

@@ -12,11 +12,13 @@ namespace CMSLogic.InsuranceCompany
     {
         private readonly InsuranceCompanyRepo _repo;
         private readonly clsConsoleLogger _logger;
+
         public InsuranceCompanyServices(InsuranceCompanyRepo repo, clsConsoleLogger logger)
         {
             _repo = repo;
             _logger = logger;
         }
+
         public async Task<CMSEntities.InsuranceCompany?> GetInsuranceCompanyByID(int insuranceCompanyID, CancellationToken ct = default)
         {
             if (insuranceCompanyID <= 0)
@@ -41,6 +43,7 @@ namespace CMSLogic.InsuranceCompany
                 return null;
             }
         }
+
         public async Task<int> AddNewInsuranceCompany(CMSEntities.InsuranceCompany company, CancellationToken ct = default)
         {
             if (company == null)
@@ -94,6 +97,7 @@ namespace CMSLogic.InsuranceCompany
                 return -1;
             }
         }
+
         private bool TryValidateAndNormalizeCompanyFields(CMSEntities.InsuranceCompany company, string operationName)
         {
             string normalizedName = company.CompanyName?.Trim() ?? string.Empty;
@@ -110,9 +114,27 @@ namespace CMSLogic.InsuranceCompany
                 return false;
             }
 
+            if (normalizedName.Length > 100 || normalizedPhone.Length > 20 || normalizedEmail.Length > 50)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("One or more insurance company fields exceed maximum allowed length."),
+                    $"InsuranceCompanyServices.{operationName}: Length validation failed (NameLen = {normalizedName.Length}, PhoneLen = {normalizedPhone.Length}, EmailLen = {normalizedEmail.Length})");
+                return false;
+            }
+
+            decimal roundedCoverage = Math.Round(company.CoveragePercentage, 2, MidpointRounding.AwayFromZero);
+            if (roundedCoverage < 0m || roundedCoverage > 100m)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(company.CoveragePercentage), company.CoveragePercentage, "CoveragePercentage must be between 0 and 100."),
+                    $"InsuranceCompanyServices.{operationName}: Invalid CoveragePercentage = {company.CoveragePercentage}");
+                return false;
+            }
+
             company.CompanyName = normalizedName;
             company.ContactEmail = normalizedEmail;
             company.ContactPhone = normalizedPhone;
+            company.CoveragePercentage = roundedCoverage;
             return true;
         }
 
@@ -354,6 +376,5 @@ namespace CMSLogic.InsuranceCompany
                 return false;
             }
         }
-
     }
 }

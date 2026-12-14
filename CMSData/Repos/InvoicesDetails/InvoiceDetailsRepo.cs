@@ -29,11 +29,11 @@ namespace CMSData.Repos.InvoicesDetails
                 return -1;
             }
 
-            if (inD.InvoiceID <= 0 || inD.ServiceID <= 0)
+            if (inD.InvoiceID <= 0 || inD.ServiceID <= 0 || inD.Price < 0 || inD.LineTotal < 0 || inD.Quantity < 0)
             {
                 _logger.LogToConsole(
-                    new ArgumentOutOfRangeException(nameof(inD), "InvoiceID and ServiceID must be greater than zero."),
-                    $"Invalid IDs in InvoiceDetailsRepo.AddNewInvoiceDetail (InvoiceID = {inD.InvoiceID}, ServiceID = {inD.ServiceID})");
+                    new ArgumentOutOfRangeException(nameof(inD), "InvoiceID and ServiceID must be greater than zero, and Quantity, Price, and LineTotal cannot be negative."),
+                    $"Invalid values in InvoiceDetailsRepo.AddNewInvoiceDetail (InvoiceID = {inD.InvoiceID}, ServiceID = {inD.ServiceID}, Quantity = {inD.Quantity}, Price = {inD.Price}, LineTotal = {inD.LineTotal})");
                 return -1;
             }
 
@@ -41,7 +41,8 @@ namespace CMSData.Repos.InvoicesDetails
             {
                 await _dbcontext.InvoiceDetails.AddAsync(inD, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return inD.InvoiceDetailID;
+
+                return inD.InvoiceDetailID > 0 ? inD.InvoiceDetailID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -66,6 +67,14 @@ namespace CMSData.Repos.InvoicesDetails
                 return false;
             }
 
+            if (inD.Price < 0 || inD.LineTotal < 0 || inD.Quantity < 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(inD), "Quantity, Price, and LineTotal cannot be negative."),
+                    $"Invalid amounts in InvoiceDetailsRepo.UpdateInvoiceDetail (InvoiceDetailID = {inD.InvoiceDetailID})");
+                return false;
+            }
+
             try
             {
                 InvoiceDetail? existing = await _dbcontext.InvoiceDetails
@@ -79,7 +88,7 @@ namespace CMSData.Repos.InvoicesDetails
                     return false;
                 }
 
-
+                existing.ServiceID = inD.ServiceID;
                 existing.Quantity = inD.Quantity;
                 existing.Price = inD.Price;
                 existing.LineTotal = inD.LineTotal;
@@ -166,7 +175,7 @@ namespace CMSData.Repos.InvoicesDetails
                 return await _dbcontext.InvoiceDetails
                     .Where(i => i.InvoiceID == invoiceID)
                     .AsNoTracking()
-                    .Include(i=>i.Service)
+                    .Include(i => i.Service)
                     .ToListAsync(ct);
             }
             catch (OperationCanceledException)

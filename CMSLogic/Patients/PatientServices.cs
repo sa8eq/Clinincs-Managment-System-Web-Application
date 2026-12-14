@@ -61,24 +61,19 @@ namespace CMSLogic.Patients
                 return -1;
             }
 
-            if (string.IsNullOrWhiteSpace(patient.BloodType))
+            if (!ValidatePatientFields(patient, "AddNewPatient"))
             {
-                _logger.LogToConsole(
-                    new ArgumentException("BloodType is required.", nameof(patient.BloodType)),
-                    "BloodType is null or whitespace in PatientServices.AddNewPatient");
-                return -1;
-            }
-
-            if (string.IsNullOrWhiteSpace(patient.EmergencyContactPhone))
-            {
-                _logger.LogToConsole(
-                    new ArgumentException("EmergencyContactPhone is required.", nameof(patient.EmergencyContactPhone)),
-                    "EmergencyContactPhone is null or whitespace in PatientServices.AddNewPatient");
                 return -1;
             }
 
             try
             {
+                string bloodType = patient.BloodType.Trim();
+                string emergencyPhone = patient.EmergencyContactPhone.Trim();
+                string? policyNumber = string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber)
+                    ? null
+                    : patient.InsurancePolicyNumber.Trim();
+
                 bool isPersonAlreadyPatient = await IsPatientExistsByPersonID(patient.PersonID, ct);
                 if (isPersonAlreadyPatient)
                 {
@@ -88,25 +83,21 @@ namespace CMSLogic.Patients
                     return -1;
                 }
 
-                if (!string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber))
+                if (policyNumber != null)
                 {
-                    patient.InsurancePolicyNumber = patient.InsurancePolicyNumber.Trim();
-                    bool isPolicyExists = await IsPatientExistsByInsurancePolicyNumber(patient.InsurancePolicyNumber, ct);
+                    bool isPolicyExists = await IsPatientExistsByInsurancePolicyNumber(policyNumber, ct);
                     if (isPolicyExists)
                     {
                         _logger.LogToConsole(
-                            new InvalidOperationException($"InsurancePolicyNumber '{patient.InsurancePolicyNumber}' is already in use."),
-                            $"Duplicate PolicyNumber in PatientServices.AddNewPatient (PolicyNumber = '{patient.InsurancePolicyNumber}')");
+                            new InvalidOperationException($"InsurancePolicyNumber '{policyNumber}' is already in use."),
+                            $"Duplicate PolicyNumber in PatientServices.AddNewPatient (PolicyNumber = '{policyNumber}')");
                         return -1;
                     }
                 }
-                else
-                {
-                    patient.InsurancePolicyNumber = null;
-                }
 
-                patient.BloodType = patient.BloodType.Trim();
-                patient.EmergencyContactPhone = patient.EmergencyContactPhone.Trim();
+                patient.BloodType = bloodType;
+                patient.EmergencyContactPhone = emergencyPhone;
+                patient.InsurancePolicyNumber = policyNumber;
 
                 return await _repo.AddNewPatient(patient, ct);
             }
@@ -133,43 +124,42 @@ namespace CMSLogic.Patients
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(patient.BloodType))
+            if (patient.PersonID <= 0)
             {
                 _logger.LogToConsole(
-                    new ArgumentException("BloodType is required.", nameof(patient.BloodType)),
-                    $"BloodType is null or whitespace in PatientServices.UpdatePatient (PatientID = {patient.PatientID})");
+                    new ArgumentOutOfRangeException(nameof(patient.PersonID), patient.PersonID, "PersonID must be greater than zero."),
+                    $"Invalid PersonID in PatientServices.UpdatePatient (PatientID = {patient.PatientID}, PersonID = {patient.PersonID})");
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(patient.EmergencyContactPhone))
+            if (!ValidatePatientFields(patient, "UpdatePatient"))
             {
-                _logger.LogToConsole(
-                    new ArgumentException("EmergencyContactPhone is required.", nameof(patient.EmergencyContactPhone)),
-                    $"EmergencyContactPhone is null or whitespace in PatientServices.UpdatePatient (PatientID = {patient.PatientID})");
                 return false;
             }
 
             try
             {
-                if (!string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber))
+                string bloodType = patient.BloodType.Trim();
+                string emergencyPhone = patient.EmergencyContactPhone.Trim();
+                string? policyNumber = string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber)
+                    ? null
+                    : patient.InsurancePolicyNumber.Trim();
+
+                if (policyNumber != null)
                 {
-                    patient.InsurancePolicyNumber = patient.InsurancePolicyNumber.Trim();
-                    var existingByPolicy = await GetPatientByInsurancePolicyNumber(patient.InsurancePolicyNumber, ct);
+                    var existingByPolicy = await GetPatientByInsurancePolicyNumber(policyNumber, ct);
                     if (existingByPolicy != null && existingByPolicy.PatientID != patient.PatientID)
                     {
                         _logger.LogToConsole(
-                            new InvalidOperationException($"InsurancePolicyNumber '{patient.InsurancePolicyNumber}' belongs to another patient."),
+                            new InvalidOperationException($"InsurancePolicyNumber '{policyNumber}' belongs to another patient."),
                             $"Duplicate PolicyNumber in PatientServices.UpdatePatient (PatientID = {patient.PatientID})");
                         return false;
                     }
                 }
-                else
-                {
-                    patient.InsurancePolicyNumber = null;
-                }
 
-                patient.BloodType = patient.BloodType.Trim();
-                patient.EmergencyContactPhone = patient.EmergencyContactPhone.Trim();
+                patient.BloodType = bloodType;
+                patient.EmergencyContactPhone = emergencyPhone;
+                patient.InsurancePolicyNumber = policyNumber;
 
                 return await _repo.UpdatePatient(patient, ct);
             }
@@ -324,6 +314,45 @@ namespace CMSLogic.Patients
                 _logger.LogToConsole(ex, $"Error in PatientServices.IsPatientExistsByInsurancePolicyNumber (PolicyNumber = '{policyNumber}')");
                 return false;
             }
+        }
+
+        private bool ValidatePatientFields(Patient patient, string methodName)
+        {
+            string bloodType = patient.BloodType?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(bloodType) || bloodType.Length > 5)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("BloodType is required and must be 5 characters or fewer.", nameof(patient.BloodType)),
+                    $"Invalid BloodType in PatientServices.{methodName} (BloodType = '{patient.BloodType}')");
+                return false;
+            }
+
+            string emergencyPhone = patient.EmergencyContactPhone?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(emergencyPhone) || emergencyPhone.Length > 20)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("EmergencyContactPhone is required and must be 20 characters or fewer.", nameof(patient.EmergencyContactPhone)),
+                    $"Invalid EmergencyContactPhone in PatientServices.{methodName} (EmergencyContactPhone = '{patient.EmergencyContactPhone}')");
+                return false;
+            }
+
+            if (patient.InsuranceCompanyID.HasValue && patient.InsuranceCompanyID.Value <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(patient.InsuranceCompanyID), patient.InsuranceCompanyID, "InsuranceCompanyID must be greater than zero when provided."),
+                    $"Invalid InsuranceCompanyID in PatientServices.{methodName} (InsuranceCompanyID = {patient.InsuranceCompanyID})");
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber) && patient.InsurancePolicyNumber.Trim().Length > 50)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("InsurancePolicyNumber must be 50 characters or fewer.", nameof(patient.InsurancePolicyNumber)),
+                    $"InsurancePolicyNumber length exceeded in PatientServices.{methodName} (PolicyNumber = '{patient.InsurancePolicyNumber}')");
+                return false;
+            }
+
+            return true;
         }
     }
 }

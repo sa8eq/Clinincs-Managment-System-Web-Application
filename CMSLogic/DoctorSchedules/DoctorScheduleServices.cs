@@ -21,17 +21,14 @@ namespace CMSLogic.DoctorSchedules
 
         public async Task<List<int>> AddDoctorScheduleAsync(List<DoctorSchedule> schedules, CancellationToken ct = default)
         {
-            if (schedules is null || schedules.Count <= 0 || schedules.Any(i => i is null || i.DoctorID <= 0))
+            if (!ValidateSchedulesList(schedules, nameof(AddDoctorScheduleAsync)))
             {
-                _logger.LogToConsole(
-                    new ArgumentException("Invalid schedules list or DoctorID"),
-                    "DoctorScheduleService.AddDoctorScheduleAsync: Validation failed");
                 return new List<int>();
             }
 
             try
             {
-                return await _repo.AddDoctorSchedule(schedules, ct);
+                return await _repo.AddDoctorSchedule(schedules!, ct);
             }
             catch (OperationCanceledException)
             {
@@ -96,17 +93,14 @@ namespace CMSLogic.DoctorSchedules
 
         public async Task<List<int>> UpdateDoctorScheduleAsync(List<DoctorSchedule> newSchedules, CancellationToken ct = default)
         {
-            if (newSchedules is null || newSchedules.Count == 0 || newSchedules.Any(i => i is null || i.DoctorID <= 0))
+            if (!ValidateSchedulesList(newSchedules, nameof(UpdateDoctorScheduleAsync)))
             {
-                _logger.LogToConsole(
-                    new ArgumentException("Invalid newSchedules list or DoctorID"),
-                    "DoctorScheduleService.UpdateDoctorScheduleAsync: Validation failed");
                 return new List<int>();
             }
 
             try
             {
-                int doctorID = newSchedules[0].DoctorID;
+                int doctorID = newSchedules![0].DoctorID;
                 bool deleted = await _repo.DeleteDoctorSchedulesByDoctorID(doctorID, ct);
                 if (!deleted)
                 {
@@ -127,6 +121,63 @@ namespace CMSLogic.DoctorSchedules
                 _logger.LogToConsole(ex, "DoctorScheduleService.UpdateDoctorScheduleAsync Failed");
                 return new List<int>();
             }
+        }
+
+        private bool ValidateSchedulesList(List<DoctorSchedule>? schedules, string operationName)
+        {
+            if (schedules is null || schedules.Count == 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Schedules list cannot be null or empty.", nameof(schedules)),
+                    $"DoctorScheduleService.{operationName}: Validation failed (empty or null list)");
+                return false;
+            }
+
+            int expectedDoctorID = schedules[0]?.DoctorID ?? -1;
+            if (expectedDoctorID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(schedules), "DoctorID must be greater than zero."),
+                    $"DoctorScheduleService.{operationName}: Invalid DoctorID = {expectedDoctorID}");
+                return false;
+            }
+
+            foreach (var item in schedules)
+            {
+                if (item is null)
+                {
+                    _logger.LogToConsole(
+                        new ArgumentNullException(nameof(schedules), "Schedule item cannot be null."),
+                        $"DoctorScheduleService.{operationName}: Null schedule item found");
+                    return false;
+                }
+
+                if (item.DoctorID != expectedDoctorID)
+                {
+                    _logger.LogToConsole(
+                        new ArgumentException("All schedule items must belong to the same DoctorID.", nameof(schedules)),
+                        $"DoctorScheduleService.{operationName}: Mismatched DoctorID ({item.DoctorID} != {expectedDoctorID})");
+                    return false;
+                }
+
+                if (item.DayOfWeek < 0 || item.DayOfWeek > 6)
+                {
+                    _logger.LogToConsole(
+                        new ArgumentOutOfRangeException(nameof(item.DayOfWeek), item.DayOfWeek, "DayOfWeek must be between 0 and 6."),
+                        $"DoctorScheduleService.{operationName}: Invalid DayOfWeek = {item.DayOfWeek}");
+                    return false;
+                }
+
+                if (item.StartTime < TimeSpan.Zero || item.EndTime > TimeSpan.FromHours(24) || item.EndTime <= item.StartTime)
+                {
+                    _logger.LogToConsole(
+                        new ArgumentOutOfRangeException(nameof(item.StartTime), "Invalid StartTime or EndTime range (EndTime must be greater than StartTime)."),
+                        $"DoctorScheduleService.{operationName}: Invalid time range ({item.StartTime} - {item.EndTime})");
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using CMSData.Repos.PrescriptionDetails;
 using CMSEntities;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +18,7 @@ namespace CMSData.Repos.Prescriptions
             _dbcontext = repo;
             _logger = logger;
         }
+
         public async Task<int> AddNewPrescription(Prescription pres, CancellationToken ct = default)
         {
             if (pres == null)
@@ -30,11 +29,21 @@ namespace CMSData.Repos.Prescriptions
                 return -1;
             }
 
+            if (pres.VisitID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(pres.VisitID), pres.VisitID, "VisitID must be greater than zero."),
+                    $"Invalid VisitID in PrescriptionRepo.AddNewPrescription (VisitID = {pres.VisitID})");
+                return -1;
+            }
+
             try
             {
+                pres.Notes = string.IsNullOrWhiteSpace(pres.Notes) ? null : pres.Notes.Trim();
+
                 await _dbcontext.Prescriptions.AddAsync(pres, ct);
                 await _dbcontext.SaveChangesAsync(ct);
-                return pres.PrescriptionID;
+                return pres.PrescriptionID > 0 ? pres.PrescriptionID : -1;
             }
             catch (OperationCanceledException)
             {
@@ -46,6 +55,7 @@ namespace CMSData.Repos.Prescriptions
                 return -1;
             }
         }
+
         public async Task<bool> UpdatePrescription(Prescription pres, CancellationToken ct = default)
         {
             if (pres == null || pres.PrescriptionID <= 0)
@@ -60,15 +70,18 @@ namespace CMSData.Repos.Prescriptions
 
             try
             {
-                Prescription p = await _dbcontext.Prescriptions.FirstOrDefaultAsync(i => i.PrescriptionID == pres.PrescriptionID, ct);
+                Prescription? p = await _dbcontext.Prescriptions
+                    .FirstOrDefaultAsync(i => i.PrescriptionID == pres.PrescriptionID, ct);
+
                 if (p == null)
                 {
                     _logger.LogToConsole(
-                            new KeyNotFoundException($"Prescription with ID {pres.PrescriptionID} was not found."),
-                            $"Prescription not found in PrescriptionRepo.UpdatePrescription (PrescriptionID = {pres.PrescriptionID})");
+                        new KeyNotFoundException($"Prescription with ID {pres.PrescriptionID} was not found."),
+                        $"Prescription not found in PrescriptionRepo.UpdatePrescription (PrescriptionID = {pres.PrescriptionID})");
                     return false;
                 }
-                p.Notes = pres.Notes;
+
+                p.Notes = string.IsNullOrWhiteSpace(pres.Notes) ? null : pres.Notes.Trim();
                 return await _dbcontext.SaveChangesAsync(ct) > 0;
             }
             catch (OperationCanceledException)
@@ -81,6 +94,7 @@ namespace CMSData.Repos.Prescriptions
                 return false;
             }
         }
+
         public async Task<bool> DeletePrescription(int presID, CancellationToken ct = default)
         {
             if (presID <= 0)
@@ -118,10 +132,20 @@ namespace CMSData.Repos.Prescriptions
             }
             catch (Exception ex)
             {
+                try
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                }
+                catch
+                {
+                    // Ignore rollback failure and log original exception
+                }
+
                 _logger.LogToConsole(ex, $"Error in PrescriptionRepo.DeletePrescription (PrescriptionID = {presID})");
                 return false;
             }
         }
+
         public async Task<Prescription?> GetPrescriptionInfoByVisitID(int visitID, CancellationToken ct = default)
         {
             if (visitID <= 0)
@@ -134,7 +158,11 @@ namespace CMSData.Repos.Prescriptions
 
             try
             {
-                return await _dbcontext.Prescriptions.AsNoTracking().Include(i=>i.PrescriptionDetails).FirstOrDefaultAsync(i => i.VisitID == visitID, ct);
+                return await _dbcontext.Prescriptions
+                    .AsNoTracking()
+                    .Include(i => i.PrescriptionDetails)
+                    .ThenInclude(d => d.Medicine)
+                    .FirstOrDefaultAsync(i => i.VisitID == visitID, ct);
             }
             catch (OperationCanceledException)
             {
@@ -146,11 +174,16 @@ namespace CMSData.Repos.Prescriptions
                 return null;
             }
         }
+
         public async Task<List<Prescription>?> GetAllPrescriptions(CancellationToken ct = default)
         {
             try
             {
-                return await _dbcontext.Prescriptions.AsNoTracking().Include(i=>i.PrescriptionDetails).ToListAsync(ct);
+                return await _dbcontext.Prescriptions
+                    .AsNoTracking()
+                    .Include(i => i.PrescriptionDetails)
+                    .ThenInclude(d => d.Medicine)
+                    .ToListAsync(ct);
             }
             catch (OperationCanceledException)
             {
