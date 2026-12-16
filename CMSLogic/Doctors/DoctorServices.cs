@@ -20,14 +20,14 @@ namespace CMSLogic.Doctors
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public async Task<Doctor?> GetDoctorByID(int doctorID, CancellationToken ct = default)
+        public async Task<ServiceResult<Doctor>> GetDoctorByID(int doctorID, CancellationToken ct = default)
         {
             if (doctorID <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doctorID), "DoctorID must be greater than zero"),
                     $"DoctorService.GetDoctorByID: Invalid DoctorID = {doctorID}");
-                return null;
+                return ServiceResult<Doctor>.Failure("Doctor ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             try
@@ -38,8 +38,10 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Doctor with ID {doctorID} was not found"),
                         $"DoctorService.GetDoctorByID: DoctorID = {doctorID} not found");
+                    return ServiceResult<Doctor>.Failure($"Doctor with ID {doctorID} was not found.", enServiceErrorType.NotFound);
                 }
-                return doctor;
+
+                return ServiceResult<Doctor>.Success(doctor);
             }
             catch (OperationCanceledException)
             {
@@ -48,18 +50,18 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"DoctorService.GetDoctorByID(DoctorID = {doctorID}) Failed");
-                return null;
+                return ServiceResult<Doctor>.Failure("An unexpected error occurred while retrieving the doctor.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<Doctor?> GetDoctorByLicenseNumber(string licenseNumber, CancellationToken ct = default)
+        public async Task<ServiceResult<Doctor>> GetDoctorByLicenseNumber(string licenseNumber, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(licenseNumber))
             {
                 _logger.LogToConsole(
                     new ArgumentException("LicenseNumber cannot be null or whitespace", nameof(licenseNumber)),
                     "DoctorService.GetDoctorByLicenseNumber: Invalid LicenseNumber");
-                return null;
+                return ServiceResult<Doctor>.Failure("License number is required.", enServiceErrorType.Validation);
             }
 
             string cleanLicense = licenseNumber.Trim();
@@ -68,7 +70,7 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(licenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
                     $"DoctorService.GetDoctorByLicenseNumber: License exceeds {MaxLicenseNumberLength} chars");
-                return null;
+                return ServiceResult<Doctor>.Failure($"License number cannot exceed {MaxLicenseNumberLength} characters.", enServiceErrorType.Validation);
             }
 
             try
@@ -79,8 +81,10 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Doctor with license '{cleanLicense}' was not found"),
                         $"DoctorService.GetDoctorByLicenseNumber: License = '{cleanLicense}' not found");
+                    return ServiceResult<Doctor>.Failure($"Doctor with license '{cleanLicense}' was not found.", enServiceErrorType.NotFound);
                 }
-                return doctor;
+
+                return ServiceResult<Doctor>.Success(doctor);
             }
             catch (OperationCanceledException)
             {
@@ -89,15 +93,16 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"DoctorService.GetDoctorByLicenseNumber(License = {cleanLicense}) Failed");
-                return null;
+                return ServiceResult<Doctor>.Failure("An unexpected error occurred while retrieving the doctor.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<List<DoctorsListDTO>?> GetAllDoctors(CancellationToken ct = default)
+        public async Task<ServiceResult<List<DoctorsListDTO>>> GetAllDoctors(CancellationToken ct = default)
         {
             try
             {
-                return await _repo.GetAllDoctors(ct);
+                List<DoctorsListDTO> doctors = await _repo.GetAllDoctors(ct);
+                return ServiceResult<List<DoctorsListDTO>>.Success(doctors);
             }
             catch (OperationCanceledException)
             {
@@ -106,18 +111,18 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "DoctorService.GetAllDoctors Failed");
-                return null;
+                return ServiceResult<List<DoctorsListDTO>>.Failure("An unexpected error occurred while retrieving doctors.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> IsDoctorExistsByLicenseNumber(string licenseNumber, CancellationToken ct = default)
+        public async Task<ServiceResult<bool>> IsDoctorExistsByLicenseNumber(string licenseNumber, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(licenseNumber))
             {
                 _logger.LogToConsole(
                     new ArgumentException("LicenseNumber cannot be null or whitespace", nameof(licenseNumber)),
                     "DoctorService.IsDoctorExistsByLicenseNumber: Invalid LicenseNumber");
-                return false;
+                return ServiceResult<bool>.Failure("License number is required.", enServiceErrorType.Validation);
             }
 
             string cleanLicense = licenseNumber.Trim();
@@ -126,12 +131,13 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(licenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
                     $"DoctorService.IsDoctorExistsByLicenseNumber: License exceeds {MaxLicenseNumberLength} chars");
-                return false;
+                return ServiceResult<bool>.Failure($"License number cannot exceed {MaxLicenseNumberLength} characters.", enServiceErrorType.Validation);
             }
 
             try
             {
-                return await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct);
+                bool exists = await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct);
+                return ServiceResult<bool>.Success(exists);
             }
             catch (OperationCanceledException)
             {
@@ -140,11 +146,11 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"DoctorService.IsDoctorExistsByLicenseNumber(License = {cleanLicense}) Failed");
-                return false;
+                return ServiceResult<bool>.Failure("An unexpected error occurred while checking license number existence.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<int> AddNewDoctor(Doctor doc, CancellationToken ct = default)
+        public async Task<ServiceResult<int>> AddNewDoctor(Doctor doc, CancellationToken ct = default)
         {
             if (doc == null ||
                 doc.PersonID <= 0 ||
@@ -154,7 +160,7 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentException("Invalid Doctor data"),
                     $"DoctorService.AddNewDoctor: Validation failed (PersonID = {doc?.PersonID}, SpecialtyID = {doc?.SpecialtyID}, License = '{doc?.LicenseNumber}')");
-                return -1;
+                return ServiceResult<int>.Failure("Invalid doctor data provided.", enServiceErrorType.Validation);
             }
 
             string cleanLicense = doc.LicenseNumber.Trim();
@@ -163,7 +169,7 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doc.LicenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
                     $"DoctorService.AddNewDoctor: License exceeds {MaxLicenseNumberLength} chars (Length = {cleanLicense.Length})");
-                return -1;
+                return ServiceResult<int>.Failure($"License number cannot exceed {MaxLicenseNumberLength} characters.", enServiceErrorType.Validation);
             }
 
             if (doc.HireDate == default)
@@ -179,7 +185,7 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new InvalidOperationException($"License number '{cleanLicense}' already exists"),
                         $"DoctorService.AddNewDoctor: Duplicate License = '{cleanLicense}'");
-                    return -2;
+                    return ServiceResult<int>.Failure($"A doctor with license number '{cleanLicense}' already exists.", enServiceErrorType.Conflict);
                 }
 
                 doc.LicenseNumber = cleanLicense;
@@ -189,8 +195,10 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new InvalidOperationException("Repository returned non-positive ID on AddNewDoctor"),
                         $"DoctorService.AddNewDoctor: Failed to insert (PersonID = {doc.PersonID}, License = '{cleanLicense}')");
+                    return ServiceResult<int>.Failure("Failed to add the doctor.", enServiceErrorType.Unexpected);
                 }
-                return newId;
+
+                return ServiceResult<int>.Success(newId);
             }
             catch (OperationCanceledException)
             {
@@ -199,11 +207,11 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"DoctorService.AddNewDoctor(PersonID = {doc.PersonID}, License = {doc.LicenseNumber}) Failed");
-                return -1;
+                return ServiceResult<int>.Failure("An unexpected error occurred while adding the doctor.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> UpdateDoctor(Doctor doc, CancellationToken ct = default)
+        public async Task<ServiceResult> UpdateDoctor(Doctor doc, CancellationToken ct = default)
         {
             if (doc == null ||
                 doc.DoctorID <= 0 ||
@@ -214,7 +222,7 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentException("Invalid Doctor data for update"),
                     $"DoctorService.UpdateDoctor: Validation failed (DoctorID = {doc?.DoctorID}, PersonID = {doc?.PersonID}, SpecialtyID = {doc?.SpecialtyID}, License = '{doc?.LicenseNumber}')");
-                return false;
+                return ServiceResult.Failure("Invalid doctor data provided for update.", enServiceErrorType.Validation);
             }
 
             string cleanLicense = doc.LicenseNumber.Trim();
@@ -223,7 +231,7 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doc.LicenseNumber), $"LicenseNumber cannot exceed {MaxLicenseNumberLength} characters"),
                     $"DoctorService.UpdateDoctor: License exceeds {MaxLicenseNumberLength} chars (Length = {cleanLicense.Length})");
-                return false;
+                return ServiceResult.Failure($"License number cannot exceed {MaxLicenseNumberLength} characters.", enServiceErrorType.Validation);
             }
 
             if (doc.HireDate == default)
@@ -231,7 +239,7 @@ namespace CMSLogic.Doctors
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doc.HireDate), "HireDate cannot be default"),
                     $"DoctorService.UpdateDoctor: Invalid HireDate for DoctorID = {doc.DoctorID}");
-                return false;
+                return ServiceResult.Failure("Hire date is required.", enServiceErrorType.Validation);
             }
 
             try
@@ -242,7 +250,7 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Doctor with ID {doc.DoctorID} was not found"),
                         $"DoctorService.UpdateDoctor: DoctorID = {doc.DoctorID} not found");
-                    return false;
+                    return ServiceResult.Failure($"Doctor with ID {doc.DoctorID} was not found.", enServiceErrorType.NotFound);
                 }
 
                 if (!string.Equals(existingDoctor.LicenseNumber, cleanLicense, StringComparison.OrdinalIgnoreCase))
@@ -253,7 +261,7 @@ namespace CMSLogic.Doctors
                         _logger.LogToConsole(
                             new InvalidOperationException($"License number '{cleanLicense}' already exists"),
                             $"DoctorService.UpdateDoctor: Duplicate License = '{cleanLicense}' for DoctorID = {doc.DoctorID}");
-                        return false;
+                        return ServiceResult.Failure($"A doctor with license number '{cleanLicense}' already exists.", enServiceErrorType.Conflict);
                     }
                 }
 
@@ -264,8 +272,10 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new InvalidOperationException($"Failed to update Doctor with ID {doc.DoctorID}"),
                         $"DoctorService.UpdateDoctor: Repository returned false for DoctorID = {doc.DoctorID}");
+                    return ServiceResult.Failure($"Failed to update doctor with ID {doc.DoctorID}.", enServiceErrorType.Unexpected);
                 }
-                return updated;
+
+                return ServiceResult.Success();
             }
             catch (OperationCanceledException)
             {
@@ -274,18 +284,18 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"DoctorService.UpdateDoctor(DoctorID = {doc.DoctorID}) Failed");
-                return false;
+                return ServiceResult.Failure("An unexpected error occurred while updating the doctor.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> DeleteDoctor(int doctorID, CancellationToken ct = default)
+        public async Task<ServiceResult> DeleteDoctor(int doctorID, CancellationToken ct = default)
         {
             if (doctorID <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doctorID), "DoctorID must be greater than zero"),
                     $"DoctorService.DeleteDoctor: Invalid DoctorID = {doctorID}");
-                return false;
+                return ServiceResult.Failure("Doctor ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             try
@@ -296,7 +306,7 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Doctor with ID {doctorID} was not found"),
                         $"DoctorService.DeleteDoctor: DoctorID = {doctorID} not found");
-                    return false;
+                    return ServiceResult.Failure($"Doctor with ID {doctorID} was not found.", enServiceErrorType.NotFound);
                 }
 
                 bool deleted = await _repo.DeleteDoctor(doctorID, ct);
@@ -305,8 +315,10 @@ namespace CMSLogic.Doctors
                     _logger.LogToConsole(
                         new InvalidOperationException($"Failed to delete Doctor with ID {doctorID}"),
                         $"DoctorService.DeleteDoctor: Repository returned false for DoctorID = {doctorID}");
+                    return ServiceResult.Failure($"Failed to delete doctor with ID {doctorID}.", enServiceErrorType.Unexpected);
                 }
-                return deleted;
+
+                return ServiceResult.Success();
             }
             catch (OperationCanceledException)
             {
@@ -315,7 +327,7 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"DoctorService.DeleteDoctor(DoctorID = {doctorID}) Failed");
-                return false;
+                return ServiceResult.Failure("An unexpected error occurred while deleting the doctor.", enServiceErrorType.Unexpected);
             }
         }
     }

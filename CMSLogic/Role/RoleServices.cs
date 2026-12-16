@@ -2,10 +2,8 @@
 using CMSEntities;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-
 
 namespace CMSLogic.Roles
 {
@@ -16,30 +14,32 @@ namespace CMSLogic.Roles
 
         public RoleServices(RoleRepo repo, clsConsoleLogger logger)
         {
-            _repo = repo;
-            _logger = logger;
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public async Task<Role?> GetRoleByID(int id, CancellationToken ct = default)
+        public async Task<ServiceResult<Role>> GetRoleByID(int id, CancellationToken ct = default)
         {
             if (id <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(id), "RoleID must be greater than zero"),
                     $"RoleServices.GetRoleByID: Invalid RoleID = {id}");
-                return null;
+                return ServiceResult<Role>.Failure("Role ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             try
             {
-                CMSEntities.Role? role = await _repo.GetRoleByID(id, ct);
+                Role? role = await _repo.GetRoleByID(id, ct);
                 if (role == null)
                 {
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Role with ID {id} was not found"),
                         $"RoleServices.GetRoleByID: RoleID = {id} not found");
+                    return ServiceResult<Role>.Failure($"Role with ID {id} was not found.", enServiceErrorType.NotFound);
                 }
-                return role;
+
+                return ServiceResult<Role>.Success(role);
             }
             catch (OperationCanceledException)
             {
@@ -48,15 +48,16 @@ namespace CMSLogic.Roles
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"RoleServices.GetRoleByID(RoleID = {id}) Failed");
-                return null;
+                return ServiceResult<Role>.Failure("An unexpected error occurred while retrieving the role.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<List<Role>> GetAllRoles(CancellationToken ct = default)
+        public async Task<ServiceResult<List<Role>>> GetAllRoles(CancellationToken ct = default)
         {
             try
             {
-                return await _repo.GetAllRoles(ct);
+                List<Role> roles = await _repo.GetAllRoles(ct);
+                return ServiceResult<List<Role>>.Success(roles);
             }
             catch (OperationCanceledException)
             {
@@ -65,7 +66,7 @@ namespace CMSLogic.Roles
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "RoleServices.GetAllRoles Failed");
-                return new List<Role>();
+                return ServiceResult<List<Role>>.Failure("An unexpected error occurred while retrieving roles.", enServiceErrorType.Unexpected);
             }
         }
     }

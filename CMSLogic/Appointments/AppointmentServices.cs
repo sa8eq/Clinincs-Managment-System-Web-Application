@@ -21,11 +21,12 @@ namespace CMSLogic.Appointments
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public async Task<List<AppointmentListItem>> GetAllAppointments(CancellationToken ct = default)
+        public async Task<ServiceResult<List<AppointmentListItem>>> GetAllAppointments(CancellationToken ct = default)
         {
             try
             {
-                return await _repo.GetAllAppointments(ct);
+                List<AppointmentListItem> apps = await _repo.GetAllAppointments(ct);
+                return ServiceResult<List<AppointmentListItem>>.Success(apps);
             }
             catch (OperationCanceledException)
             {
@@ -34,18 +35,18 @@ namespace CMSLogic.Appointments
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "AppointmentService.GetAllAppointments Failed");
-                return new List<AppointmentListItem>();
+                return ServiceResult<List<AppointmentListItem>>.Failure("AppointmentService.GetAllAppointments Failed", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<Appointment?> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
+        public async Task<ServiceResult<Appointment>> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
         {
             if (appointmentID <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(appointmentID), "AppointmentID must be greater than zero"),
                     $"AppointmentService.GetAppointmentByID: Invalid AppointmentID = {appointmentID}");
-                return null;
+                return ServiceResult<Appointment>.Failure($"AppointmentID must be greater than zero. AppointmentService.GetAppointmentByID: Invalid AppointmentID = {appointmentID}");
             }
 
             try
@@ -56,8 +57,10 @@ namespace CMSLogic.Appointments
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Appointment with ID {appointmentID} was not found"),
                         $"AppointmentService.GetAppointmentByID: AppointmentID = {appointmentID} not found");
+                    return ServiceResult<Appointment>.Failure($"Appointment with ID {appointmentID} was not found", enServiceErrorType.NotFound);
+
                 }
-                return appointment;
+                return ServiceResult<Appointment>.Success(appointment);
             }
             catch (OperationCanceledException)
             {
@@ -66,11 +69,11 @@ namespace CMSLogic.Appointments
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"AppointmentService.GetAppointmentByID(AppointmentID = {appointmentID}) Failed");
-                return null;
+                return ServiceResult<Appointment>.Failure("An unexpected error occurred while retrieving the appointment.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> CheckAppointmentConflict(
+        public async Task<ServiceResult<bool>> CheckAppointmentConflict(
             int doctorID,
             DateTime appointmentDate,
             int excludeAppointmentID = -1,
@@ -81,7 +84,7 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doctorID), "DoctorID must be greater than zero"),
                     $"AppointmentService.CheckAppointmentConflict: Invalid DoctorID = {doctorID}");
-                return false;
+                return ServiceResult<bool>.Failure("Doctor ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             if (appointmentDate == default)
@@ -89,12 +92,13 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(appointmentDate), "AppointmentDate cannot be default"),
                     $"AppointmentService.CheckAppointmentConflict: Invalid AppointmentDate for DoctorID = {doctorID}");
-                return false;
+                return ServiceResult<bool>.Failure("Appointment date is required.", enServiceErrorType.Validation);
             }
 
             try
             {
-                return await _repo.CheckAppointmentConflict(doctorID, appointmentDate, excludeAppointmentID, ct);
+                bool hasConflict = await _repo.CheckAppointmentConflict(doctorID, appointmentDate, excludeAppointmentID, ct);
+                return ServiceResult<bool>.Success(hasConflict);
             }
             catch (OperationCanceledException)
             {
@@ -105,11 +109,13 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     ex,
                     $"AppointmentService.CheckAppointmentConflict(DoctorID = {doctorID}, Date = {appointmentDate:O}) Failed");
-                return false;
+                return ServiceResult<bool>.Failure(
+                    "An unexpected error occurred while checking appointment conflict.",
+                    enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<List<string>> GetBookedSlotsForDoctor(
+        public async Task<ServiceResult<List<string>>> GetBookedSlotsForDoctor(
             int doctorID,
             DateTime appointmentDate,
             CancellationToken ct = default)
@@ -119,7 +125,7 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(doctorID), "DoctorID must be greater than zero"),
                     $"AppointmentService.GetBookedSlotsForDoctor: Invalid DoctorID = {doctorID}");
-                return new List<string>();
+                return ServiceResult<List<string>>.Failure("Doctor ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             if (appointmentDate == default)
@@ -127,12 +133,13 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(appointmentDate), "AppointmentDate cannot be default"),
                     $"AppointmentService.GetBookedSlotsForDoctor: Invalid AppointmentDate for DoctorID = {doctorID}");
-                return new List<string>();
+                return ServiceResult<List<string>>.Failure("Appointment date is required.", enServiceErrorType.Validation);
             }
 
             try
             {
-                return await _repo.GetBookedSlotsForDoctor(doctorID, appointmentDate, ct);
+                List<string> bookedSlots = await _repo.GetBookedSlotsForDoctor(doctorID, appointmentDate, ct);
+                return ServiceResult<List<string>>.Success(bookedSlots);
             }
             catch (OperationCanceledException)
             {
@@ -143,15 +150,17 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     ex,
                     $"AppointmentService.GetBookedSlotsForDoctor(DoctorID = {doctorID}, Date = {appointmentDate:O}) Failed");
-                return new List<string>();
+                return ServiceResult<List<string>>.Failure(
+                    "An unexpected error occurred while retrieving booked slots.",
+                    enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<int> AddNewAppointment(Appointment appointment, CancellationToken ct = default)
+        public async Task<ServiceResult<int>> AddNewAppointment(Appointment appointment, CancellationToken ct = default)
         {
             if (!ValidateAppointmentData(appointment, isUpdate: false, out string? normalizedNotes, out string? normalizedStatus))
             {
-                return -1;
+                return ServiceResult<int>.Failure("Invalid appointment data provided.", enServiceErrorType.Validation);
             }
 
             try
@@ -167,7 +176,7 @@ namespace CMSLogic.Appointments
                     _logger.LogToConsole(
                         new InvalidOperationException($"Appointment conflict detected for DoctorID = {appointment.DoctorID} at {appointment.AppointmentDate:O}"),
                         $"AppointmentService.AddNewAppointment: Conflict for DoctorID = {appointment.DoctorID}, Date = {appointment.AppointmentDate:O}");
-                    return -1;
+                    return ServiceResult<int>.Failure("An appointment already exists for this doctor at the selected time.", enServiceErrorType.Conflict);
                 }
 
                 appointment.Notes = normalizedNotes;
@@ -182,8 +191,10 @@ namespace CMSLogic.Appointments
                     _logger.LogToConsole(
                         new InvalidOperationException("Repository returned non-positive ID on AddNewAppointment"),
                         $"AppointmentService.AddNewAppointment: Failed to insert appointment (DoctorID = {appointment.DoctorID})");
+                    return ServiceResult<int>.Failure("Failed to create the appointment.", enServiceErrorType.Unexpected);
                 }
-                return newId;
+
+                return ServiceResult<int>.Success(newId);
             }
             catch (OperationCanceledException)
             {
@@ -194,15 +205,17 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     ex,
                     $"AppointmentService.AddNewAppointment(DoctorID = {appointment.DoctorID}) Failed");
-                return -1;
+                return ServiceResult<int>.Failure(
+                    "An unexpected error occurred while creating the appointment.",
+                    enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> UpdateAppointment(Appointment appointment, CancellationToken ct = default)
+        public async Task<ServiceResult> UpdateAppointment(Appointment appointment, CancellationToken ct = default)
         {
             if (!ValidateAppointmentData(appointment, isUpdate: true, out string? normalizedNotes, out string? normalizedStatus))
             {
-                return false;
+                return ServiceResult.Failure("Invalid appointment data provided.", enServiceErrorType.Validation);
             }
 
             try
@@ -218,7 +231,7 @@ namespace CMSLogic.Appointments
                     _logger.LogToConsole(
                         new InvalidOperationException($"Appointment conflict detected for DoctorID = {appointment.DoctorID} at {appointment.AppointmentDate:O}"),
                         $"AppointmentService.UpdateAppointment: Conflict for AppointmentID = {appointment.AppointmentID}, DoctorID = {appointment.DoctorID}");
-                    return false;
+                    return ServiceResult.Failure("An appointment already exists for this doctor at the selected time.", enServiceErrorType.Conflict);
                 }
 
                 appointment.Notes = normalizedNotes;
@@ -233,8 +246,10 @@ namespace CMSLogic.Appointments
                     _logger.LogToConsole(
                         new InvalidOperationException($"Failed to update Appointment with ID {appointment.AppointmentID}"),
                         $"AppointmentService.UpdateAppointment: Repository returned false for AppointmentID = {appointment.AppointmentID}");
+                    return ServiceResult.Failure($"Appointment with ID {appointment.AppointmentID} was not found or could not be updated.", enServiceErrorType.NotFound);
                 }
-                return updated;
+
+                return ServiceResult.Success();
             }
             catch (OperationCanceledException)
             {
@@ -245,7 +260,9 @@ namespace CMSLogic.Appointments
                 _logger.LogToConsole(
                     ex,
                     $"AppointmentService.UpdateAppointment(AppointmentID = {appointment.AppointmentID}) Failed");
-                return false;
+                return ServiceResult.Failure(
+                    "An unexpected error occurred while updating the appointment.",
+                    enServiceErrorType.Unexpected);
             }
         }
 
@@ -277,12 +294,12 @@ namespace CMSLogic.Appointments
             if (appointment.PatientID <= 0 ||
                 appointment.DoctorID <= 0 ||
                 appointment.UserID <= 0 ||
-                appointment.SelectedServiceID <= 0 ||
+                appointment.ServiceID <= 0 ||
                 appointment.AppointmentDate == default)
             {
                 _logger.LogToConsole(
                     new ArgumentException("Invalid required Appointment fields"),
-                    $"AppointmentService: Validation failed (PatientID = {appointment.PatientID}, DoctorID = {appointment.DoctorID}, UserID = {appointment.UserID}, ServiceID = {appointment.SelectedServiceID}, Date = {appointment.AppointmentDate:O})");
+                    $"AppointmentService: Validation failed (PatientID = {appointment.PatientID}, DoctorID = {appointment.DoctorID}, UserID = {appointment.UserID}, ServiceID = {appointment.ServiceID}, Date = {appointment.AppointmentDate:O})");
                 return false;
             }
 

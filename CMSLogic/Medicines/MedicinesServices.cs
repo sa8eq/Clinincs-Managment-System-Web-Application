@@ -18,15 +18,24 @@ namespace CMSLogic.Medicnes
             _logger = logger;
         }
 
-        public async Task<int> AddNewMedicine(Medicine med, CancellationToken ct = default)
+        public async Task<ServiceResult<int>> AddNewMedicine(Medicine med, CancellationToken ct = default)
         {
-            if (!ValidateMedicine(med, isUpdate: false))
-                return -1;
+            if (!ValidateMedicine(med, isUpdate: false, out string validationError))
+                return ServiceResult<int>.Failure(validationError, enServiceErrorType.Validation);
 
             try
             {
                 NormalizeMedicineFields(med!);
-                return await _repo.AddNewMedicine(med!, ct);
+                int newId = await _repo.AddNewMedicine(med!, ct);
+                if (newId <= 0)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException("Repository returned non-positive ID on AddNewMedicine"),
+                        "Failed to insert medicine in MedicinesServices.AddNewMedicine");
+                    return ServiceResult<int>.Failure("Failed to add the medicine.", enServiceErrorType.Unexpected);
+                }
+
+                return ServiceResult<int>.Success(newId);
             }
             catch (OperationCanceledException)
             {
@@ -35,19 +44,28 @@ namespace CMSLogic.Medicnes
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "Error in MedicinesServices.AddNewMedicine");
-                return -1;
+                return ServiceResult<int>.Failure("An unexpected error occurred while adding the medicine.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> UpdateMedicine(Medicine med, CancellationToken ct = default)
+        public async Task<ServiceResult> UpdateMedicine(Medicine med, CancellationToken ct = default)
         {
-            if (!ValidateMedicine(med, isUpdate: true))
-                return false;
+            if (!ValidateMedicine(med, isUpdate: true, out string validationError))
+                return ServiceResult.Failure(validationError, enServiceErrorType.Validation);
 
             try
             {
                 NormalizeMedicineFields(med!);
-                return await _repo.UpdateMedicine(med!, ct);
+                bool updated = await _repo.UpdateMedicine(med!, ct);
+                if (!updated)
+                {
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Medicine with ID {med!.MedicineID} was not found or could not be updated"),
+                        $"MedicinesServices.UpdateMedicine: Repository returned false for MedicineID = {med.MedicineID}");
+                    return ServiceResult.Failure($"Medicine with ID {med.MedicineID} was not found or could not be updated.", enServiceErrorType.NotFound);
+                }
+
+                return ServiceResult.Success();
             }
             catch (OperationCanceledException)
             {
@@ -56,23 +74,32 @@ namespace CMSLogic.Medicnes
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"Error in MedicinesServices.UpdateMedicine (MedicineID = {med?.MedicineID})");
-                return false;
+                return ServiceResult.Failure("An unexpected error occurred while updating the medicine.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<bool> DeleteMedicine(int medID, CancellationToken ct = default)
+        public async Task<ServiceResult> DeleteMedicine(int medID, CancellationToken ct = default)
         {
             if (medID <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(medID), medID, "MedicineID must be greater than zero."),
                     $"Invalid MedicineID in MedicinesServices.DeleteMedicine (MedicineID = {medID})");
-                return false;
+                return ServiceResult.Failure("Medicine ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             try
             {
-                return await _repo.DeleteMedicine(medID, ct);
+                bool deleted = await _repo.DeleteMedicine(medID, ct);
+                if (!deleted)
+                {
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Medicine with ID {medID} was not found or could not be deleted"),
+                        $"MedicinesServices.DeleteMedicine: Repository returned false for MedicineID = {medID}");
+                    return ServiceResult.Failure($"Medicine with ID {medID} was not found or could not be deleted.", enServiceErrorType.NotFound);
+                }
+
+                return ServiceResult.Success();
             }
             catch (OperationCanceledException)
             {
@@ -81,23 +108,32 @@ namespace CMSLogic.Medicnes
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"Error in MedicinesServices.DeleteMedicine (MedicineID = {medID})");
-                return false;
+                return ServiceResult.Failure("An unexpected error occurred while deleting the medicine.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<Medicine?> GetMedicineByID(int medID, CancellationToken ct = default)
+        public async Task<ServiceResult<Medicine>> GetMedicineByID(int medID, CancellationToken ct = default)
         {
             if (medID <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(medID), medID, "MedicineID must be greater than zero."),
                     $"Invalid MedicineID in MedicinesServices.GetMedicineByID (MedicineID = {medID})");
-                return null;
+                return ServiceResult<Medicine>.Failure("Medicine ID must be greater than zero.", enServiceErrorType.Validation);
             }
 
             try
             {
-                return await _repo.GetMedicineByID(medID, ct);
+                Medicine? medicine = await _repo.GetMedicineByID(medID, ct);
+                if (medicine == null)
+                {
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Medicine with ID {medID} was not found"),
+                        $"MedicinesServices.GetMedicineByID: MedicineID = {medID} not found");
+                    return ServiceResult<Medicine>.Failure($"Medicine with ID {medID} was not found.", enServiceErrorType.NotFound);
+                }
+
+                return ServiceResult<Medicine>.Success(medicine);
             }
             catch (OperationCanceledException)
             {
@@ -106,15 +142,16 @@ namespace CMSLogic.Medicnes
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"Error in MedicinesServices.GetMedicineByID (MedicineID = {medID})");
-                return null;
+                return ServiceResult<Medicine>.Failure("An unexpected error occurred while retrieving the medicine.", enServiceErrorType.Unexpected);
             }
         }
 
-        public async Task<List<Medicine>?> GetAllMedicines(CancellationToken ct = default)
+        public async Task<ServiceResult<List<Medicine>>> GetAllMedicines(CancellationToken ct = default)
         {
             try
             {
-                return await _repo.GetAllMedicines(ct);
+                List<Medicine> medicines = await _repo.GetAllMedicines(ct);
+                return ServiceResult<List<Medicine>>.Success(medicines);
             }
             catch (OperationCanceledException)
             {
@@ -123,7 +160,7 @@ namespace CMSLogic.Medicnes
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "Error in MedicinesServices.GetAllMedicines");
-                return null;
+                return ServiceResult<List<Medicine>>.Failure("An unexpected error occurred while retrieving medicines.", enServiceErrorType.Unexpected);
             }
         }
 
@@ -138,10 +175,13 @@ namespace CMSLogic.Medicnes
                 : med.Form.Trim();
         }
 
-        private bool ValidateMedicine(Medicine? med, bool isUpdate)
+        private bool ValidateMedicine(Medicine? med, bool isUpdate, out string errorMessage)
         {
+            errorMessage = string.Empty;
+
             if (med == null)
             {
+                errorMessage = "Medicine data is required.";
                 _logger.LogToConsole(
                     new ArgumentNullException(nameof(med)),
                     $"Medicine object is null in MedicinesServices.{(isUpdate ? "UpdateMedicine" : "AddNewMedicine")}");
@@ -150,6 +190,7 @@ namespace CMSLogic.Medicnes
 
             if (isUpdate && med.MedicineID <= 0)
             {
+                errorMessage = "Medicine ID must be greater than zero.";
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(med.MedicineID), med.MedicineID, "MedicineID must be greater than zero."),
                     $"Invalid MedicineID in MedicinesServices.UpdateMedicine (MedicineID = {med.MedicineID})");
@@ -159,6 +200,7 @@ namespace CMSLogic.Medicnes
             string normalizedName = med.MedicineName?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(normalizedName) || normalizedName.Length > 100)
             {
+                errorMessage = "Medicine name is required and must be 100 characters or fewer.";
                 _logger.LogToConsole(
                     new ArgumentException("MedicineName is required and must be 100 characters or fewer.", nameof(med.MedicineName)),
                     $"Invalid MedicineName in MedicinesServices (Length = {normalizedName.Length})");
@@ -170,6 +212,7 @@ namespace CMSLogic.Medicnes
                 : med.ActiveIngredient.Trim();
             if (normalizedIngredient != null && normalizedIngredient.Length > 100)
             {
+                errorMessage = "Active ingredient must be 100 characters or fewer when provided.";
                 _logger.LogToConsole(
                     new ArgumentException("ActiveIngredient must be 100 characters or fewer when provided.", nameof(med.ActiveIngredient)),
                     $"Invalid ActiveIngredient length in MedicinesServices (Length = {normalizedIngredient.Length})");
@@ -181,6 +224,7 @@ namespace CMSLogic.Medicnes
                 : med.Form.Trim();
             if (normalizedForm != null && normalizedForm.Length > 50)
             {
+                errorMessage = "Form must be 50 characters or fewer when provided.";
                 _logger.LogToConsole(
                     new ArgumentException("Form must be 50 characters or fewer when provided.", nameof(med.Form)),
                     $"Invalid Form length in MedicinesServices (Length = {normalizedForm.Length})");

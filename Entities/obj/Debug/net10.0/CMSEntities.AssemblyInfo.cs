@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CMSEntities")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+56bc73a6ea5f9cd203e4504468de245d44b01f9b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a80c41ec2f0ef1bcf8d3471ca37d23d852e61f40")]
 [assembly: System.Reflection.AssemblyProductAttribute("CMSEntities")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CMSEntities")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
