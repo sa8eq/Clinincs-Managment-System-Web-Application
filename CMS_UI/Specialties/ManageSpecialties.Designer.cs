@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Specialties
+﻿namespace CMSApi.Specialties
 {
     partial class ManageSpecialties
     {
@@ -62,7 +62,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.department;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.department;
             this.pictureBox1.Location = new System.Drawing.Point(460, 3);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 68);

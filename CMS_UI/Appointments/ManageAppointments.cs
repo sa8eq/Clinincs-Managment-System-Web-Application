@@ -1,5 +1,5 @@
-﻿using CMS_UI.Global;
-using CMS_UI.Visits;
+﻿using CMSApi.Global;
+using CMSApi.Visits;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Linq;
 
-namespace CMS_UI.Appointments
+namespace CMSApi.Appointments
 {
     public partial class ManageAppointments : Form
     {

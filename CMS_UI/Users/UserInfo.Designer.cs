@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Users
+﻿namespace CMSApi.Users
 {
     partial class UserInfo
     {
@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.ctrlUserCard1 = new CMS_UI.Controls.ctrlUserCard();
+            this.ctrlUserCard1 = new CMSApi.Controls.ctrlUserCard();
             this.panel1 = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
@@ -67,7 +67,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.users;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.users;
             this.pictureBox1.Location = new System.Drawing.Point(461, 10);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(77, 60);

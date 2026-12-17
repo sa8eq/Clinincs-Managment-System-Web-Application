@@ -1,4 +1,4 @@
-﻿using CMS_UI.Global;
+﻿using CMSApi.Global;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI
+namespace CMSApi
 {
     public partial class LogIn : Form
     {

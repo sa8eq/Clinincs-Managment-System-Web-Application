@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
-namespace CMS_UI.Global
+namespace CMSApi.Global
 {
     public class clsRegistry
     {

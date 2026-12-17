@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Controls
+﻿namespace CMSApi.Controls
 {
     partial class ctrlPersonCard
     {

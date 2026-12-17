@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
-namespace CMS_UI.Invoices
+namespace CMSApi.Invoices
 {
     public partial class AddEditInvoice : Form
     {

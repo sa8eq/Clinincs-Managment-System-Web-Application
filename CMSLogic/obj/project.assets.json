@@ -1,7 +1,7 @@
 {
   "version": 4,
   "targets": {
-    "net10.0-windows": {
+    "net10.0": {
       "EFCore.BulkExtensions/10.0.2": {
         "type": "package",
         "dependencies": {
@@ -1218,10 +1218,7 @@
         },
         "runtime": {
           "bin/placeholder/CMSData.dll": {}
-        },
-        "frameworkReferences": [
-          "Microsoft.WindowsDesktop.App.WindowsForms"
-        ]
+        }
       },
       "CMSEntities/1.0.0": {
         "type": "project",
@@ -2925,7 +2922,7 @@
     }
   },
   "projectFileDependencyGroups": {
-    "net10.0-windows": [
+    "net10.0": [
       "CMSData >= 1.0.0",
       "CMSEntities >= 1.0.0",
       "CMSLogger >= 1.0.0",
@@ -2958,16 +2955,16 @@
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
-        "net10.0-windows"
+        "net10.0"
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
-        "net10.0-windows": {
-          "framework": "net10.0-windows7.0",
-          "targetAlias": "net10.0-windows",
+        "net10.0": {
+          "framework": "net10.0",
+          "targetAlias": "net10.0",
           "projectReferences": {
             "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj": {
               "projectPath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj"
@@ -2994,9 +2991,9 @@
       "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
-      "net10.0-windows": {
-        "framework": "net10.0-windows7.0",
-        "targetAlias": "net10.0-windows",
+      "net10.0": {
+        "framework": "net10.0",
+        "targetAlias": "net10.0",
         "dependencies": {
           "EFCore.BulkExtensions": {
             "target": "Package",
@@ -3321,7 +3318,7 @@
       "message": "PackageReference System.Net.Http will not be pruned. This package is automatically available and does not need to be referenced explicitly. Remove the PackageReference item.",
       "libraryId": "System.Net.Http",
       "targetGraphs": [
-        "net10.0-windows7.0"
+        "net10.0"
       ]
     },
     {
@@ -3331,7 +3328,7 @@
       "message": "PackageReference Microsoft.CSharp will not be pruned. This package is automatically available and does not need to be referenced explicitly. Remove the PackageReference item.",
       "libraryId": "Microsoft.CSharp",
       "targetGraphs": [
-        "net10.0-windows7.0"
+        "net10.0"
       ]
     }
   ]

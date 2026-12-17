@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Doctors
+namespace CMSApi.Doctors
 {
     public partial class DoctorInfo : Form
     {

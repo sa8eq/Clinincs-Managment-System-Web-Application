@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Appointments
+﻿namespace CMSApi.Appointments
 {
     partial class AddEditAppointment
     {
@@ -83,7 +83,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.medical_appointment;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.medical_appointment;
             this.pictureBox1.Location = new System.Drawing.Point(447, 21);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 58);
@@ -258,7 +258,7 @@
             // 
             // pictureBox2
             // 
-            this.pictureBox2.Image = global::CMS_UI.Properties.Resources.plus;
+            this.pictureBox2.Image = global::CMSApi.Properties.Resources.plus;
             this.pictureBox2.Location = new System.Drawing.Point(356, 104);
             this.pictureBox2.Name = "pictureBox2";
             this.pictureBox2.Size = new System.Drawing.Size(30, 32);

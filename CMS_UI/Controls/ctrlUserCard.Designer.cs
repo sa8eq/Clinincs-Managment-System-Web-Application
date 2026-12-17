@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Controls
+﻿namespace CMSApi.Controls
 {
     partial class ctrlUserCard
     {
@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.ctrlPersonCard1 = new CMS_UI.Controls.ctrlPersonCard();
+            this.ctrlPersonCard1 = new CMSApi.Controls.ctrlPersonCard();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();

@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Doctors
+﻿namespace CMSApi.Doctors
 {
     partial class AddEditDoctor
     {
@@ -56,7 +56,7 @@
             this.error = new System.Windows.Forms.ErrorProvider(this.components);
             this.panel2 = new System.Windows.Forms.Panel();
             this.panel3 = new System.Windows.Forms.Panel();
-            this.ctrlPerson1 = new CMS_UI.Controls.ctrlPerson();
+            this.ctrlPerson1 = new CMSApi.Controls.ctrlPerson();
             this.rdbNo = new System.Windows.Forms.RadioButton();
             this.rdbYes = new System.Windows.Forms.RadioButton();
             this.rdbAppoitnmentsNotAvalible = new System.Windows.Forms.RadioButton();
@@ -80,7 +80,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.doctors;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.doctors;
             this.pictureBox1.Location = new System.Drawing.Point(446, 3);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 68);

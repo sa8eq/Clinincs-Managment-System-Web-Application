@@ -1,4 +1,4 @@
-﻿namespace CMS_UI
+﻿namespace CMSApi
 {
     partial class AdminDashboard
     {
@@ -224,7 +224,7 @@
             // pictureBox3
             // 
             this.pictureBox3.BackColor = System.Drawing.Color.MidnightBlue;
-            this.pictureBox3.Image = global::CMS_UI.Properties.Resources.date;
+            this.pictureBox3.Image = global::CMSApi.Properties.Resources.date;
             this.pictureBox3.Location = new System.Drawing.Point(307, 41);
             this.pictureBox3.Name = "pictureBox3";
             this.pictureBox3.Size = new System.Drawing.Size(18, 34);
@@ -235,7 +235,7 @@
             // pictureBox2
             // 
             this.pictureBox2.BackColor = System.Drawing.Color.MidnightBlue;
-            this.pictureBox2.Image = global::CMS_UI.Properties.Resources.time;
+            this.pictureBox2.Image = global::CMSApi.Properties.Resources.time;
             this.pictureBox2.Location = new System.Drawing.Point(466, 41);
             this.pictureBox2.Name = "pictureBox2";
             this.pictureBox2.Size = new System.Drawing.Size(19, 34);
@@ -270,7 +270,7 @@
             // pictureBox1
             // 
             this.pictureBox1.BackColor = System.Drawing.Color.MidnightBlue;
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.medical_logo;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.medical_logo;
             this.pictureBox1.Location = new System.Drawing.Point(208, 54);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(752, 475);

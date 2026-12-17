@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.InsuranceCompanies
+namespace CMSApi.InsuranceCompanies
 {
     public partial class ManageInsuraanceCompanies : Form
     {

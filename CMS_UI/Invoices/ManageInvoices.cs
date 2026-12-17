@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Invoices
+namespace CMSApi.Invoices
 {
     public partial class ManageInvoices : Form
     {

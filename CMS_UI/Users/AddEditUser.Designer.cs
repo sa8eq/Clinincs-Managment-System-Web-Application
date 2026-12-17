@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Users
+﻿namespace CMSApi.Users
 {
     partial class AddEditUser
     {
@@ -45,7 +45,7 @@
             this.rdbIsNotActive = new System.Windows.Forms.RadioButton();
             this.rdbIsActive = new System.Windows.Forms.RadioButton();
             this.error = new System.Windows.Forms.ErrorProvider(this.components);
-            this.ctrlPerson1 = new CMS_UI.Controls.ctrlPerson();
+            this.ctrlPerson1 = new CMSApi.Controls.ctrlPerson();
             this.lblpassowrdnote = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -65,7 +65,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.users;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.users;
             this.pictureBox1.Location = new System.Drawing.Point(433, 15);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 50);

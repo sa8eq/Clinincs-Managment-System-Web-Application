@@ -1,12 +1,12 @@
-﻿using CMS_UI.Doctors;
-using CMS_UI.Global;
-using CMS_UI.Patients;
+﻿using CMSApi.Doctors;
+using CMSApi.Global;
+using CMSApi.Patients;
 using CMSLogic;
 using System;
 using System.Data;
 using System.Windows.Forms;
 
-namespace CMS_UI.Visits
+namespace CMSApi.Visits
 {
     public partial class ManageVisits : Form
     {

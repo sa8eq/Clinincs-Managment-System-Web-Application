@@ -1,6 +1,6 @@
-﻿using CMS_UI.Appointments;
-using CMS_UI.DoctorSchadule;
-using CMS_UI.Visits;
+﻿using CMSApi.Appointments;
+using CMSApi.DoctorSchadule;
+using CMSApi.Visits;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Doctors
+namespace CMSApi.Doctors
 {
     public partial class ManageDoctors : Form
     {

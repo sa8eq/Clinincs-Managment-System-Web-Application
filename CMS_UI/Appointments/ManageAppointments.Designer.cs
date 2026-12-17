@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Appointments
+﻿namespace CMSApi.Appointments
 {
     partial class ManageAppointments
     {
@@ -72,7 +72,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.medical_appointment;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.medical_appointment;
             this.pictureBox1.Location = new System.Drawing.Point(462, 11);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(86, 67);

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace CMS_UI.Global
+namespace CMSApi.Global
 {
     public class clsPasswordHasher
     {

@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Patients
+﻿namespace CMSApi.Patients
 {
     partial class PatientInfo
     {
@@ -31,7 +31,7 @@
             this.panel1 = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.ctrlPersonCard1 = new CMS_UI.Controls.ctrlPersonCard();
+            this.ctrlPersonCard1 = new CMSApi.Controls.ctrlPersonCard();
             this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
@@ -73,7 +73,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.patient;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.patient;
             this.pictureBox1.Location = new System.Drawing.Point(451, 14);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 50);

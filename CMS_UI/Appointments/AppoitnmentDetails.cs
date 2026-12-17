@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Appointments
+namespace CMSApi.Appointments
 {
     public partial class AppoitnmentDetails : Form
     {

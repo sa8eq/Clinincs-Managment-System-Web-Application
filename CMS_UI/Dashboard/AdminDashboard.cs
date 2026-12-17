@@ -1,12 +1,12 @@
-﻿using CMS_UI.Appointments;
-using CMS_UI.Doctors;
-using CMS_UI.Global;
-using CMS_UI.InsuranceCompanies;
-using CMS_UI.Invoices;
-using CMS_UI.Patients;
-using CMS_UI.Specialties;
-using CMS_UI.Users;
-using CMS_UI.Visits;
+﻿using CMSApi.Appointments;
+using CMSApi.Doctors;
+using CMSApi.Global;
+using CMSApi.InsuranceCompanies;
+using CMSApi.Invoices;
+using CMSApi.Patients;
+using CMSApi.Specialties;
+using CMSApi.Users;
+using CMSApi.Visits;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using static CMSLogic.clsRole;
 
-namespace CMS_UI
+namespace CMSApi
 {
     public partial class AdminDashboard : Form
     {

@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Users
+namespace CMSApi.Users
 {
     public partial class ManageUsers : Form
     {

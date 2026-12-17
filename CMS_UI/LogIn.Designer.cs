@@ -1,4 +1,4 @@
-﻿namespace CMS_UI
+﻿namespace CMSApi
 {
     partial class LogIn
     {
@@ -43,7 +43,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.medical_logo;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.medical_logo;
             this.pictureBox1.Location = new System.Drawing.Point(9, 6);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(282, 230);

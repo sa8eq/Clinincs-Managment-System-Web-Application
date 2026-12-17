@@ -1,6 +1,6 @@
-﻿using CMS_UI.Global;
-using CMS_UI.Invoices;
-using CMS_UI.Patients;
+﻿using CMSApi.Global;
+using CMSApi.Invoices;
+using CMSApi.Patients;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Appointments
+namespace CMSApi.Appointments
 {
     public partial class AddEditAppointment : Form
     {

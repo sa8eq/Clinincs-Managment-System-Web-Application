@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Controls
+namespace CMSApi.Controls
 {
     public partial class ctrlPersonCard : UserControl
     {

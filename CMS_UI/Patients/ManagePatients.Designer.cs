@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Patients
+﻿namespace CMSApi.Patients
 {
     partial class ManagePatients
     {
@@ -70,7 +70,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.patient;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.patient;
             this.pictureBox1.Location = new System.Drawing.Point(452, 11);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 50);

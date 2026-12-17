@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "wn0DrvdwXok=",
+  "dgSpecHash": "Yrt3ESKeeBo=",
   "success": true,
   "projectFilePath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj",
   "expectedPackageFiles": [
@@ -74,17 +74,23 @@
     "C:\\Users\\sadeq\\.nuget\\packages\\runtime.win-x64.runtime.native.system.data.sqlclient.sni\\4.4.0\\runtime.win-x64.runtime.native.system.data.sqlclient.sni.4.4.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\runtime.win-x86.runtime.native.system.data.sqlclient.sni\\4.4.0\\runtime.win-x86.runtime.native.system.data.sqlclient.sni.4.4.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\sqlitepclraw.core\\2.1.11\\sqlitepclraw.core.2.1.11.nupkg.sha512",
+    "C:\\Users\\sadeq\\.nuget\\packages\\system.codedom\\6.0.0\\system.codedom.6.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.composition\\9.0.0\\system.composition.9.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.composition.attributedmodel\\9.0.0\\system.composition.attributedmodel.9.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.composition.convention\\9.0.0\\system.composition.convention.9.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.composition.hosting\\9.0.0\\system.composition.hosting.9.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.composition.runtime\\9.0.0\\system.composition.runtime.9.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.composition.typedparts\\9.0.0\\system.composition.typedparts.9.0.0.nupkg.sha512",
+    "C:\\Users\\sadeq\\.nuget\\packages\\system.configuration.configurationmanager\\9.0.21\\system.configuration.configurationmanager.9.0.21.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.data.datasetextensions\\4.5.0\\system.data.datasetextensions.4.5.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.data.sqlclient\\4.9.1\\system.data.sqlclient.4.9.1.nupkg.sha512",
+    "C:\\Users\\sadeq\\.nuget\\packages\\system.diagnostics.eventlog\\10.0.15\\system.diagnostics.eventlog.10.0.15.nupkg.sha512",
+    "C:\\Users\\sadeq\\.nuget\\packages\\system.diagnostics.performancecounter\\8.0.0\\system.diagnostics.performancecounter.8.0.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.directoryservices.protocols\\8.0.2\\system.directoryservices.protocols.8.0.2.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.identitymodel.tokens.jwt\\8.16.0\\system.identitymodel.tokens.jwt.8.16.0.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.net.http\\4.3.4\\system.net.http.4.3.4.nupkg.sha512",
+    "C:\\Users\\sadeq\\.nuget\\packages\\system.security.cryptography.pkcs\\10.0.13\\system.security.cryptography.pkcs.10.0.13.nupkg.sha512",
+    "C:\\Users\\sadeq\\.nuget\\packages\\system.security.cryptography.protecteddata\\9.0.21\\system.security.cryptography.protecteddata.9.0.21.nupkg.sha512",
     "C:\\Users\\sadeq\\.nuget\\packages\\system.threading.ratelimiting\\9.0.21\\system.threading.ratelimiting.9.0.21.nupkg.sha512"
   ],
   "logs": [
@@ -97,7 +103,7 @@
       "filePath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj",
       "libraryId": "System.Net.Http",
       "targetGraphs": [
-        "net10.0-windows7.0"
+        "net10.0"
       ]
     },
     {
@@ -109,7 +115,7 @@
       "filePath": "C:\\Users\\sadeq\\Desktop\\كورسات مابعد الخارطة\\مشاريع\\Clinic Managment Web App\\CMSData\\CMSData.csproj",
       "libraryId": "Microsoft.CSharp",
       "targetGraphs": [
-        "net10.0-windows7.0"
+        "net10.0"
       ]
     }
   ]

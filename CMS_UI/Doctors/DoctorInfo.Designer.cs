@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Doctors
+﻿namespace CMSApi.Doctors
 {
     partial class DoctorInfo
     {
@@ -45,7 +45,7 @@
             this.lblIsActive = new System.Windows.Forms.Label();
             this.button1 = new System.Windows.Forms.Button();
             this.button2 = new System.Windows.Forms.Button();
-            this.ctrlPersonCard1 = new CMS_UI.Controls.ctrlPersonCard();
+            this.ctrlPersonCard1 = new CMSApi.Controls.ctrlPersonCard();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
@@ -62,7 +62,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.doctors;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.doctors;
             this.pictureBox1.Location = new System.Drawing.Point(433, 15);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 50);

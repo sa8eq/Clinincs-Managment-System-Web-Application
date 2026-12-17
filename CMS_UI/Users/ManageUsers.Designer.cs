@@ -1,4 +1,4 @@
-﻿namespace CMS_UI.Users
+﻿namespace CMSApi.Users
 {
     partial class ManageUsers
     {
@@ -64,7 +64,7 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::CMS_UI.Properties.Resources.users;
+            this.pictureBox1.Image = global::CMSApi.Properties.Resources.users;
             this.pictureBox1.Location = new System.Drawing.Point(433, 15);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(100, 50);

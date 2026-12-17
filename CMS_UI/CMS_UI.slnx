@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../CMSApi/CMSApi.csproj" Id="81e79957-61b0-4338-8178-8b7d2c6a14b2" />
   <Project Path="../CMSData/CMSData.csproj" Id="557d7d7d-9949-468c-928f-9e6f439ddfdd" />
   <Project Path="../CMSLogger/CMSLogger.csproj" Id="a77f1c7b-7561-434e-88b4-bcb611c90f16" />
   <Project Path="../CMSLogic/CMSLogic.csproj" Id="646b9317-5c3b-4e04-a4b2-017355fa4f4d" />

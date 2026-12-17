@@ -1,4 +1,4 @@
-﻿using CMS_UI.Doctors;
+﻿using CMSApi.Doctors;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Specialties
+namespace CMSApi.Specialties
 {
     public partial class ManageSpecialties : Form
     {

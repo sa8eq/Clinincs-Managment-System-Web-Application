@@ -1,4 +1,4 @@
-﻿using CMS_UI.Global;
+﻿using CMSApi.Global;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Controls
+namespace CMSApi.Controls
 {
     public partial class ctrlPerson : UserControl
     {

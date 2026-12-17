@@ -1244,10 +1244,7 @@
         },
         "runtime": {
           "bin/placeholder/CMSData.dll": {}
-        },
-        "frameworkReferences": [
-          "Microsoft.WindowsDesktop.App.WindowsForms"
-        ]
+        }
       },
       "CMSEntities/1.0.0": {
         "type": "project",

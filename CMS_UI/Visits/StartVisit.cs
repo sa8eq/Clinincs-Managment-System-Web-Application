@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Visits
+namespace CMSApi.Visits
 {
     public partial class StartVisit : Form
     {

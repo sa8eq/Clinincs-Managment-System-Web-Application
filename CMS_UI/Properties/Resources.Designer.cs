@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace CMS_UI.Properties {
+namespace CMSApi.Properties {
     using System;
     
     

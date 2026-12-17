@@ -1,7 +1,7 @@
-﻿using CMS_UI.Appointments;
-using CMS_UI.Global;
-using CMS_UI.Invoices;
-using CMS_UI.Visits;
+﻿using CMSApi.Appointments;
+using CMSApi.Global;
+using CMSApi.Invoices;
+using CMSApi.Visits;
 using CMSLogic;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CMS_UI.Patients
+namespace CMSApi.Patients
 {
     public partial class ManagePatients : Form
     {
