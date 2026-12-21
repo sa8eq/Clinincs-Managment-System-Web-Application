@@ -246,11 +246,26 @@ namespace CMSLogic.Patients
             }
         }
 
-        public async Task<ServiceResult<List<PatientListDTO>>> GetAllPatients(CancellationToken ct = default)
+        public async Task<ServiceResult<List<PatientListDTO>>> GetAllPatients(int pageNumber = 1, int pageSize = 10, CancellationToken ct = default)
         {
             try
             {
-                List<PatientListDTO> patients = await _repo.GetAllPatients(ct);
+                if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
+                {
+                    return ServiceResult<List<PatientListDTO>>.Failure(
+                        "Invalid pagination parameters.",
+                        enServiceErrorType.Validation);
+                }
+
+                List<PatientListDTO>? patients = await _repo.GetAllPatients(pageNumber, pageSize, ct);
+
+                if (patients == null)
+                {
+                    return ServiceResult<List<PatientListDTO>>.Failure(
+                        "Failed to retrieve patients.",
+                        enServiceErrorType.Unexpected);
+                }
+
                 return ServiceResult<List<PatientListDTO>>.Success(patients);
             }
             catch (OperationCanceledException)
@@ -260,7 +275,9 @@ namespace CMSLogic.Patients
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "Error in PatientServices.GetAllPatients");
-                return ServiceResult<List<PatientListDTO>>.Failure("An unexpected error occurred while retrieving patients.", enServiceErrorType.Unexpected);
+                return ServiceResult<List<PatientListDTO>>.Failure(
+                    "An unexpected error occurred while retrieving patients.",
+                    enServiceErrorType.Unexpected);
             }
         }
 

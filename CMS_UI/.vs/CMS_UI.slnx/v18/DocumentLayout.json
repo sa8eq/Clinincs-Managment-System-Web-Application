@@ -3,16 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMS_UI\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{557D7D7D-9949-468C-928F-9E6F439DDFDD}|..\\CMSData\\CMSData.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsdata\\cmsdata.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\controllers\\patientcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{646B9317-5C3B-4E04-A4B2-017355FA4F4D}|..\\CMSLogic\\CMSLogic.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmslogic\\cmslogic.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A77F1C7B-7561-434E-88B4-BCB611C90F16}|..\\CMSLogger\\CMSLogger.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmslogger\\cmslogger.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{C7019673-BBB3-43B8-8C3C-F940ED426885}|..\\Entities\\CMSEntities.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\entities\\cmsentities.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+      "AbsoluteMoniker": "D:0:0:{646B9317-5C3B-4E04-A4B2-017355FA4F4D}|..\\CMSLogic\\CMSLogic.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmslogic\\patients\\patientservices.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,63 +16,35 @@
       "DocumentGroups": [
         {
           "DockedWidth": 223,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "CMSData",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\CMSData.csproj",
-              "RelativeDocumentMoniker": "..\\CMSData\\CMSData.csproj",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\CMSData.csproj",
-              "RelativeToolTip": "..\\CMSData\\CMSData.csproj",
-              "ViewState": "AgIAAAoAAAAAAAAAAAAIwBUAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-17T13:19:02.158Z",
-              "EditorCaption": "",
-              "OwnerCaption": "CMSData"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "CMSEntities",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\Entities\\CMSEntities.csproj",
-              "RelativeDocumentMoniker": "..\\Entities\\CMSEntities.csproj",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\Entities\\CMSEntities.csproj",
-              "RelativeToolTip": "..\\Entities\\CMSEntities.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-17T13:18:53.846Z",
-              "EditorCaption": "",
-              "OwnerCaption": "CMSEntities"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "CMSLogger",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogger\\CMSLogger.csproj",
-              "RelativeDocumentMoniker": "..\\CMSLogger\\CMSLogger.csproj",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogger\\CMSLogger.csproj",
-              "RelativeToolTip": "..\\CMSLogger\\CMSLogger.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-17T13:18:45.469Z",
-              "EditorCaption": "",
-              "OwnerCaption": "CMSLogger"
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "CMSLogic",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogic\\CMSLogic.csproj",
-              "RelativeDocumentMoniker": "..\\CMSLogic\\CMSLogic.csproj",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogic\\CMSLogic.csproj",
-              "RelativeToolTip": "..\\CMSLogic\\CMSLogic.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-17T13:18:06.186Z",
+              "Title": "PatientServices.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogic\\Patients\\PatientServices.cs",
+              "RelativeDocumentMoniker": "..\\CMSLogic\\Patients\\PatientServices.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSLogic\\Patients\\PatientServices.cs",
+              "RelativeToolTip": "..\\CMSLogic\\Patients\\PatientServices.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAAGABAAB2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-21T16:46:54.609Z",
               "EditorCaption": "",
-              "OwnerCaption": "CMSLogic"
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "PatientController.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\PatientController.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\Controllers\\PatientController.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\PatientController.cs",
+              "RelativeToolTip": "..\\CMSApi\\Controllers\\PatientController.cs",
+              "ViewState": "AgIAALsAAAAAAAAAAAAAANQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-21T09:45:04.621Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }

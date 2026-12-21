@@ -34,6 +34,7 @@ namespace CMSData.Repos.Patients
                 return await _dbcontext.Patients
                     .AsNoTracking()
                     .Include(p => p.Person)
+                    .Include(p => p.InsuranceCompany)
                     .FirstOrDefaultAsync(p => p.PatientID == id, ct);
             }
             catch (OperationCanceledException)
@@ -182,12 +183,18 @@ namespace CMSData.Repos.Patients
             }
         }
 
-        public async Task<List<PatientListDTO>?> GetAllPatients(CancellationToken ct = default)
+        public async Task<List<PatientListDTO>?> GetAllPatients(int pageNumber = 1, int pageSize = 10, CancellationToken ct = default)
         {
             try
             {
+                if (pageNumber < 1) pageNumber = 1;
+                if (pageSize < 1) pageSize = 10;
+
                 return await _dbcontext.Patients
                     .AsNoTracking()
+                    .OrderBy(p => p.PatientID)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
                     .Select(p => new PatientListDTO
                     {
                         PatientID = p.PatientID,
