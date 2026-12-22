@@ -231,5 +231,164 @@ namespace CMSApi.Controllers
             return Ok(result.Data);
         }
 
+        [HttpPost(Name = "AddNewPatient")]
+        [ProducesResponseType(typeof(PatientDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<PatientDto>> AddNewPatient(CreatePatientDto newP, CancellationToken ct = default)
+        {
+            if (newP == null)
+            {
+                return BadRequest();
+            }
+
+            Person per = new Person
+            {
+                FirstName = newP.FirstName,
+                SecondName = newP.SecondName,
+                ThirdName = newP.ThirdName,
+                LastName = newP.LastName,
+                Gender = newP.Gender,
+                DateOfBirth = newP.DateOfBirth,
+                Phone = newP.Phone,
+                Email = newP.Email,
+                Address = newP.Address
+            };
+
+            Patient p = new Patient
+            {
+                BloodType = newP.BloodType,
+                InsuranceCompanyID = newP.InsuranceCompanyID,
+                InsurancePolicyNumber = newP.InsurancePolicyNumber,
+                EmergencyContactPhone = newP.EmergencyContactPhone
+            };
+
+            var result = await _patientServices.AddNewPatient(p, per, ct);
+
+            if (!result.IsSuccess || result.Data <= 0)
+            {
+                return result.ErrorType switch
+                {
+                    enServiceErrorType.Validation => BadRequest(result.ErrorMessage),
+                    enServiceErrorType.Conflict => Conflict(result.ErrorMessage),
+                    _ => StatusCode(StatusCodes.Status500InternalServerError, result.ErrorMessage)
+                };
+            }
+
+            var dto = new PatientDto
+            {
+                PatientID = result.Data,
+                FirstName = per.FirstName ?? string.Empty,
+                SecondName = per.SecondName ?? string.Empty,
+                ThirdName = per.ThirdName ?? string.Empty,
+                LastName = per.LastName ?? string.Empty,
+                BloodType = p.BloodType,
+                InsuranceCompanyID = p.InsuranceCompanyID,
+                InsurancePolicyNumber = p.InsurancePolicyNumber,
+                EmergencyContactPhone = p.EmergencyContactPhone,
+                Gender = per.Gender,
+                DateOfBirth = per.DateOfBirth,
+                Phone = per.Phone,
+                Email = per.Email,
+                Address = per.Address
+            };
+
+            return CreatedAtRoute("GetPatientByID", new { id = dto.PatientID }, dto);
+        }
+
+
+        [HttpPut(Name = "UpdatePatient")]
+        [ProducesResponseType(typeof(PatientDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<PatientDto>> UpdatePatient(UpdatePatientDto patient, CancellationToken ct = default)
+        {
+            if(patient == null || patient.PatientID < 1 || patient.PersonID < 1)
+            {
+                return BadRequest("Invalid patient or person identifier.");
+            }
+            Person p = new Person
+            {
+                PersonID = patient.PersonID,
+                FirstName = patient.FirstName,
+                SecondName = patient.SecondName ?? null,
+                ThirdName = patient.ThirdName ?? null,
+                LastName = patient.LastName,
+                Email = patient.Email,
+                Phone = patient.Phone,
+                Address = patient.Address,
+
+            };
+            Patient pt = new Patient
+            {
+                PatientID = patient.PatientID,
+                PersonID = patient.PersonID,
+                BloodType = patient.BloodType,
+                EmergencyContactPhone = patient.EmergencyContactPhone,
+                InsuranceCompanyID = patient.InsuranceCompanyID ?? null,
+                InsurancePolicyNumber = patient.InsurancePolicyNumber ?? null
+            };
+
+
+            var result = await _patientServices.UpdatePatient(pt, p, ct);
+
+            if (!result.IsSuccess)
+            {
+                return result.ErrorType switch
+                {
+                    enServiceErrorType.Validation => BadRequest(result.ErrorMessage),
+                    enServiceErrorType.NotFound => NotFound(result.ErrorMessage),
+                    enServiceErrorType.Conflict => Conflict(result.ErrorMessage),
+                    _ => StatusCode(StatusCodes.Status500InternalServerError, result.ErrorMessage)
+                };
+            }
+
+            var responseDto = new PatientDto
+            {
+                PatientID = pt.PatientID,
+                PersonID = p.PersonID,
+                FirstName = p.FirstName,
+                SecondName = p.SecondName,
+                ThirdName = p.ThirdName,
+                LastName = p.LastName,
+                Email = p.Email,
+                Phone = p.Phone,
+                Address = p.Address,
+                BloodType = pt.BloodType,
+                InsuranceCompanyID = pt.InsuranceCompanyID,
+                InsurancePolicyNumber = pt.InsurancePolicyNumber,
+                EmergencyContactPhone = pt.EmergencyContactPhone
+            };
+
+            return Ok(responseDto);
+        }
+
+
+        [HttpDelete("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> DeletePatient(int id, CancellationToken ct = default)
+        {
+            var result = await _patientServices.DeletePatient(id, ct);
+
+            if (!result.IsSuccess)
+            {
+                return result.ErrorType switch
+                {
+                    enServiceErrorType.Validation => BadRequest(result.ErrorMessage),
+                    enServiceErrorType.NotFound => NotFound(result.ErrorMessage),
+                    enServiceErrorType.Conflict => Conflict(result.ErrorMessage),
+                    _ => StatusCode(StatusCodes.Status500InternalServerError, result.ErrorMessage)
+                };
+            }
+
+            return NoContent();
+        }
     }
 }

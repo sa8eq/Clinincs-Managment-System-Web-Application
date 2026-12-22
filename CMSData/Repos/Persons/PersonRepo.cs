@@ -258,5 +258,15 @@ namespace CMSData.Repos.Persons
                 return false;
             }
         }
+        public async Task<Person?> GetPersonByPhone(string phone, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+                return null;
+
+            string cleanPhone = phone.Trim();
+            return await _dbcontext.Persons
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Phone == cleanPhone, ct);
+        }
     }
 }

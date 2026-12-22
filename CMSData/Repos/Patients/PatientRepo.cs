@@ -48,21 +48,25 @@ namespace CMSData.Repos.Patients
             }
         }
 
-        public async Task<int> AddNewPatient(Patient patient, CancellationToken ct = default)
+        public async Task<int> AddNewPatient(Patient patient, Person person, CancellationToken ct = default)
         {
-            if (patient == null)
+            if (patient == null || person == null)
             {
                 _logger.LogToConsole(
-                    new ArgumentNullException(nameof(patient)),
-                    "Patient object is null in PatientRepo.AddNewPatient");
+                    new ArgumentNullException(person == null ? nameof(person) : nameof(patient)),
+                    "Patient or person object is null in PatientRepo.AddNewPatient");
                 return -1;
             }
 
-            if (patient.PersonID <= 0)
+            if (string.IsNullOrWhiteSpace(person.FirstName) ||
+                string.IsNullOrWhiteSpace(person.LastName) ||
+                string.IsNullOrWhiteSpace(person.Phone) ||
+                string.IsNullOrWhiteSpace(person.Email) ||
+                string.IsNullOrWhiteSpace(person.Address))
             {
                 _logger.LogToConsole(
-                    new ArgumentOutOfRangeException(nameof(patient.PersonID), patient.PersonID, "PersonID must be greater than zero."),
-                    $"Invalid PersonID in PatientRepo.AddNewPatient (PersonID = {patient.PersonID})");
+                    new ArgumentException("Required person fields are missing."),
+                    "Missing required person fields in PatientRepo.AddNewPatient");
                 return -1;
             }
 
@@ -70,12 +74,42 @@ namespace CMSData.Repos.Patients
             {
                 _logger.LogToConsole(
                     new ArgumentException("BloodType and EmergencyContactPhone are required."),
-                    $"Missing required patient fields in PatientRepo.AddNewPatient (PersonID = {patient.PersonID})");
+                    "Missing required patient fields in PatientRepo.AddNewPatient");
                 return -1;
             }
 
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
+
             try
             {
+                person.PersonID = 0;
+                person.FirstName = person.FirstName.Trim();
+                person.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                person.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                person.LastName = person.LastName.Trim();
+                person.Phone = person.Phone.Trim();
+                person.Email = person.Email.Trim();
+                person.Address = person.Address.Trim();
+
+                if (person.CreatedAt == default)
+                {
+                    person.CreatedAt = DateTime.UtcNow;
+                }
+
+                await _dbcontext.Persons.AddAsync(person, ct);
+                await _dbcontext.SaveChangesAsync(ct);
+
+                if (person.PersonID <= 0)
+                {
+                    await transaction.RollbackAsync(ct);
+                    _logger.LogToConsole(
+                        new InvalidOperationException("PersonID was not generated after saving Person."),
+                        "Failed to generate PersonID in PatientRepo.AddNewPatient");
+                    return -1;
+                }
+
+                patient.PatientID = 0;
+                patient.PersonID = person.PersonID;
                 patient.BloodType = patient.BloodType.Trim();
                 patient.EmergencyContactPhone = patient.EmergencyContactPhone.Trim();
                 patient.InsurancePolicyNumber = string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber)
@@ -88,28 +122,30 @@ namespace CMSData.Repos.Patients
                 await _dbcontext.Patients.AddAsync(patient, ct);
                 await _dbcontext.SaveChangesAsync(ct);
 
+                await transaction.CommitAsync(ct);
+
                 return patient.PatientID > 0 ? patient.PatientID : -1;
             }
             catch (OperationCanceledException)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 _logger.LogToConsole(ex, "Error in PatientRepo.AddNewPatient");
                 return -1;
             }
         }
 
-        public async Task<bool> UpdatePatient(Patient patient, CancellationToken ct = default)
+        public async Task<bool> UpdatePatient(Patient patient, Person person, CancellationToken ct = default)
         {
-            if (patient == null || patient.PatientID <= 0)
+            if (patient == null || person == null || patient.PatientID <= 0 || person.PersonID <= 0)
             {
                 _logger.LogToConsole(
-                    patient == null
-                        ? new ArgumentNullException(nameof(patient))
-                        : new ArgumentOutOfRangeException(nameof(patient.PatientID), patient.PatientID, "PatientID must be greater than zero."),
-                    $"Invalid Patient data in PatientRepo.UpdatePatient (PatientID = {patient?.PatientID})");
+                    new ArgumentException("Invalid Patient or Person data in PatientRepo.UpdatePatient."),
+                    $"Invalid input in PatientRepo.UpdatePatient (PatientID = {patient?.PatientID}, PersonID = {person?.PersonID})");
                 return false;
             }
 
@@ -121,6 +157,20 @@ namespace CMSData.Repos.Patients
                 return false;
             }
 
+            if (string.IsNullOrWhiteSpace(person.FirstName) ||
+                string.IsNullOrWhiteSpace(person.LastName) ||
+                string.IsNullOrWhiteSpace(person.Phone) ||
+                string.IsNullOrWhiteSpace(person.Email) ||
+                string.IsNullOrWhiteSpace(person.Address))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Required person fields are missing."),
+                    $"Missing required person fields in PatientRepo.UpdatePatient (PersonID = {person.PersonID})");
+                return false;
+            }
+
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
+
             try
             {
                 var pat = await _dbcontext.Patients
@@ -128,11 +178,42 @@ namespace CMSData.Repos.Patients
 
                 if (pat == null)
                 {
+                    await transaction.RollbackAsync(CancellationToken.None);
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Patient with ID {patient.PatientID} was not found."),
                         $"Patient not found in PatientRepo.UpdatePatient (PatientID = {patient.PatientID})");
                     return false;
                 }
+
+                int targetPersonId = pat.PersonID > 0 ? pat.PersonID : person.PersonID;
+                if (targetPersonId != person.PersonID)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    _logger.LogToConsole(
+                        new InvalidOperationException("PersonID does not match the patient's linked PersonID."),
+                        $"PersonID mismatch in PatientRepo.UpdatePatient (PatientID = {patient.PatientID}, DbPersonID = {pat.PersonID}, InputPersonID = {person.PersonID})");
+                    return false;
+                }
+
+                var per = await _dbcontext.Persons
+                    .FirstOrDefaultAsync(x => x.PersonID == targetPersonId, ct);
+
+                if (per == null)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Person with ID {targetPersonId} was not found."),
+                        $"Person not found in PatientRepo.UpdatePatient (PersonID = {targetPersonId})");
+                    return false;
+                }
+
+                per.FirstName = person.FirstName.Trim();
+                per.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                per.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                per.LastName = person.LastName.Trim();
+                per.Phone = person.Phone.Trim();
+                per.Email = person.Email.Trim();
+                per.Address = person.Address.Trim();
 
                 pat.BloodType = patient.BloodType.Trim();
                 pat.EmergencyContactPhone = patient.EmergencyContactPhone.Trim();
@@ -143,15 +224,20 @@ namespace CMSData.Repos.Patients
                     ? patient.InsuranceCompanyID
                     : null;
 
-                return await _dbcontext.SaveChangesAsync(ct) > 0;
+                await _dbcontext.SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
+
+                return true;
             }
             catch (OperationCanceledException)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, $"Error in PatientRepo.UpdatePatient (PatientID = {patient?.PatientID})");
+                await transaction.RollbackAsync(CancellationToken.None);
+                _logger.LogToConsole(ex, $"Error in PatientRepo.UpdatePatient (PatientID = {patient?.PatientID}, PersonID = {person?.PersonID})");
                 return false;
             }
         }
@@ -166,18 +252,59 @@ namespace CMSData.Repos.Patients
                 return false;
             }
 
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
+
             try
             {
-                return await _dbcontext.Patients
+                var patientLink = await _dbcontext.Patients
+                    .AsNoTracking()
                     .Where(p => p.PatientID == id)
-                    .ExecuteDeleteAsync(ct) > 0;
+                    .Select(p => new { p.PatientID, p.PersonID })
+                    .FirstOrDefaultAsync(ct);
+
+                if (patientLink == null)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Patient with ID {id} was not found."),
+                        $"Patient not found in PatientRepo.DeletePatient (Id = {id})");
+                    return false;
+                }
+
+                int deletedPatients = await _dbcontext.Patients
+                    .Where(p => p.PatientID == id)
+                    .ExecuteDeleteAsync(ct);
+
+                if (deletedPatients == 0)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return false;
+                }
+
+                int deletedPersons = await _dbcontext.Persons
+                    .Where(per => per.PersonID == patientLink.PersonID)
+                    .ExecuteDeleteAsync(ct);
+
+                if (deletedPersons == 0)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Person with ID {patientLink.PersonID} could not be deleted."),
+                        $"Person delete failed in PatientRepo.DeletePatient (PatientID = {id}, PersonID = {patientLink.PersonID})");
+                    return false;
+                }
+
+                await transaction.CommitAsync(ct);
+                return true;
             }
             catch (OperationCanceledException)
             {
+                try { await transaction.RollbackAsync(CancellationToken.None); } catch { /* ignore */ }
                 throw;
             }
             catch (Exception ex)
             {
+                try { await transaction.RollbackAsync(CancellationToken.None); } catch { /* ignore */ }
                 _logger.LogToConsole(ex, $"Error in PatientRepo.DeletePatient (Id = {id})");
                 return false;
             }

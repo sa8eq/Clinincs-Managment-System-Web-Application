@@ -1,4 +1,5 @@
 ﻿using CMSData.Repos.Patients;
+using CMSData.Repos.Persons;
 using CMSEntities;
 using System;
 using System.Collections.Generic;
@@ -11,10 +12,12 @@ namespace CMSLogic.Patients
     {
         private readonly PatientRepo _repo;
         private readonly clsConsoleLogger _logger;
+        private readonly PersonRepo _personRepo;
 
-        public PatientServices(PatientRepo repo, clsConsoleLogger logger)
+        public PatientServices(PatientRepo repo, PersonRepo personrepo,clsConsoleLogger logger)
         {
             _repo = repo;
+            _personRepo = personrepo;
             _logger = logger;
         }
 
@@ -51,54 +54,48 @@ namespace CMSLogic.Patients
                 return ServiceResult<Patient>.Failure("An unexpected error occurred while retrieving the patient.", enServiceErrorType.Unexpected);
             }
         }
-
-        public async Task<ServiceResult<int>> AddNewPatient(Patient patient, CancellationToken ct = default)
+        public async Task<ServiceResult<int>> AddNewPatient(Patient patient, Person person, CancellationToken ct = default)
         {
-            if (patient == null)
+            if (patient == null || person == null)
             {
                 _logger.LogToConsole(
-                    new ArgumentNullException(nameof(patient)),
-                    "Patient object is null in PatientServices.AddNewPatient");
-                return ServiceResult<int>.Failure("Patient data is required.", enServiceErrorType.Validation);
+                    new ArgumentNullException(person == null ? nameof(person) : nameof(patient)),
+                    "Patient or person object is null in PatientServices.AddNewPatient");
+                return ServiceResult<int>.Failure("Patient or person data is required.", enServiceErrorType.Validation);
             }
 
-            if (patient.PersonID <= 0)
+            if (!ValidatePatientFields(patient, "AddNewPatient", out string patientValidationError))
             {
-                _logger.LogToConsole(
-                    new ArgumentOutOfRangeException(nameof(patient.PersonID), patient.PersonID, "PersonID must be greater than zero."),
-                    $"Invalid PersonID in PatientServices.AddNewPatient (PersonID = {patient.PersonID})");
-                return ServiceResult<int>.Failure("Person ID must be greater than zero.", enServiceErrorType.Validation);
+                return ServiceResult<int>.Failure(patientValidationError, enServiceErrorType.Validation);
             }
 
-            if (!ValidatePatientFields(patient, "AddNewPatient", out string validationError))
+            if (!ValidatePersonFields(person, "AddNewPatient", out string personValidationError))
             {
-                return ServiceResult<int>.Failure(validationError, enServiceErrorType.Validation);
+                return ServiceResult<int>.Failure(personValidationError, enServiceErrorType.Validation);
             }
 
             try
             {
+                string firstName = person.FirstName.Trim();
+                string? secondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                string? thirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                string lastName = person.LastName.Trim();
+                string phone = person.Phone.Trim();
+                string email = person.Email.Trim();
+                string address = person.Address.Trim();
+
                 string bloodType = patient.BloodType.Trim();
                 string emergencyPhone = patient.EmergencyContactPhone.Trim();
                 string? policyNumber = string.IsNullOrWhiteSpace(patient.InsurancePolicyNumber)
                     ? null
                     : patient.InsurancePolicyNumber.Trim();
 
-                var personExistsCheck = await IsPatientExistsByPersonID(patient.PersonID, ct);
-                if (!personExistsCheck.IsSuccess)
-                    return ServiceResult<int>.Failure(personExistsCheck.ErrorMessage, personExistsCheck.ErrorType);
-                if (personExistsCheck.Data)
-                {
-                    _logger.LogToConsole(
-                        new InvalidOperationException($"PersonID {patient.PersonID} is already registered as a patient."),
-                        $"Duplicate PersonID in PatientServices.AddNewPatient (PersonID = {patient.PersonID})");
-                    return ServiceResult<int>.Failure($"Person with ID {patient.PersonID} is already registered as a patient.", enServiceErrorType.Conflict);
-                }
-
                 if (policyNumber != null)
                 {
                     var policyExistsCheck = await IsPatientExistsByInsurancePolicyNumber(policyNumber, ct);
                     if (!policyExistsCheck.IsSuccess)
                         return ServiceResult<int>.Failure(policyExistsCheck.ErrorMessage, policyExistsCheck.ErrorType);
+
                     if (policyExistsCheck.Data)
                     {
                         _logger.LogToConsole(
@@ -108,16 +105,46 @@ namespace CMSLogic.Patients
                     }
                 }
 
+                person.PersonID = 0;
+                person.FirstName = firstName;
+                person.SecondName = secondName;
+                person.ThirdName = thirdName;
+                person.LastName = lastName;
+                person.Phone = phone;
+                person.Email = email;
+                person.Address = address;
+
+                patient.PatientID = 0;
+                patient.PersonID = 0;
                 patient.BloodType = bloodType;
                 patient.EmergencyContactPhone = emergencyPhone;
+                patient.InsuranceCompanyID = patient.InsuranceCompanyID is > 0 ? patient.InsuranceCompanyID : null;
                 patient.InsurancePolicyNumber = policyNumber;
 
-                int newId = await _repo.AddNewPatient(patient, ct);
+                bool emailExists = await _personRepo.IsPersonExistsByEmail(email, ct); 
+                if (emailExists)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Email '{email}' is already in use."),
+                        $"Duplicate Email in PatientServices.AddNewPatient (Email = '{email}')");
+                    return ServiceResult<int>.Failure($"Email '{email}' is already in use.", enServiceErrorType.Conflict);
+                }
+
+                bool phoneExists = await _personRepo.IsPersonExistsByPhone(phone, ct);
+                if (phoneExists)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Phone '{phone}' is already in use."),
+                        $"Duplicate Phone in PatientServices.AddNewPatient (Phone = '{phone}')");
+                    return ServiceResult<int>.Failure($"Phone '{phone}' is already in use.", enServiceErrorType.Conflict);
+                }
+
+                int newId = await _repo.AddNewPatient(patient, person, ct);
                 if (newId <= 0)
                 {
                     _logger.LogToConsole(
                         new InvalidOperationException("Repository returned non-positive ID on AddNewPatient"),
-                        $"Failed to insert patient in PatientServices.AddNewPatient (PersonID = {patient.PersonID})");
+                        $"Failed to insert patient in PatientServices.AddNewPatient (Email = '{person.Email}', BloodType = '{patient.BloodType}')");
                     return ServiceResult<int>.Failure("Failed to add the patient.", enServiceErrorType.Unexpected);
                 }
 
@@ -133,30 +160,32 @@ namespace CMSLogic.Patients
                 return ServiceResult<int>.Failure("An unexpected error occurred while adding the patient.", enServiceErrorType.Unexpected);
             }
         }
-
-        public async Task<ServiceResult> UpdatePatient(Patient patient, CancellationToken ct = default)
+        public async Task<ServiceResult> UpdatePatient(Patient patient, Person person, CancellationToken ct = default)
         {
-            if (patient == null || patient.PatientID <= 0)
+            if (patient == null || person == null || patient.PatientID <= 0 || person.PersonID <= 0)
             {
                 _logger.LogToConsole(
-                    patient == null
-                        ? new ArgumentNullException(nameof(patient))
-                        : new ArgumentOutOfRangeException(nameof(patient.PatientID), patient.PatientID, "PatientID must be greater than zero."),
-                    $"Invalid Patient data in PatientServices.UpdatePatient (PatientID = {patient?.PatientID})");
-                return ServiceResult.Failure("Valid patient ID is required for update.", enServiceErrorType.Validation);
+                    new ArgumentException("Invalid Patient or Person data for update."),
+                    $"Invalid input in PatientServices.UpdatePatient (PatientID = {patient?.PatientID}, PersonID = {person?.PersonID})");
+                return ServiceResult.Failure("Valid patient and person IDs are required for update.", enServiceErrorType.Validation);
             }
 
-            if (patient.PersonID <= 0)
+            if (patient.PersonID != person.PersonID)
             {
                 _logger.LogToConsole(
-                    new ArgumentOutOfRangeException(nameof(patient.PersonID), patient.PersonID, "PersonID must be greater than zero."),
-                    $"Invalid PersonID in PatientServices.UpdatePatient (PatientID = {patient.PatientID}, PersonID = {patient.PersonID})");
-                return ServiceResult.Failure("Person ID must be greater than zero.", enServiceErrorType.Validation);
+                    new ArgumentException("Patient PersonID does not match Person ID."),
+                    $"PersonID mismatch in PatientServices.UpdatePatient (Patient.PersonID = {patient.PersonID}, Person.PersonID = {person.PersonID})");
+                return ServiceResult.Failure("Patient PersonID does not match Person ID.", enServiceErrorType.Validation);
             }
 
-            if (!ValidatePatientFields(patient, "UpdatePatient", out string validationError))
+            if (!ValidatePatientFields(patient, "UpdatePatient", out string patientValidationError))
             {
-                return ServiceResult.Failure(validationError, enServiceErrorType.Validation);
+                return ServiceResult.Failure(patientValidationError, enServiceErrorType.Validation);
+            }
+
+            if (!ValidatePersonUpdateFields(person, "UpdatePatient", out string personValidationError))
+            {
+                return ServiceResult.Failure(personValidationError, enServiceErrorType.Validation);
             }
 
             try
@@ -186,11 +215,40 @@ namespace CMSLogic.Patients
                     }
                 }
 
+                person.FirstName = person.FirstName.Trim();
+                person.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                person.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                person.LastName = person.LastName.Trim();
+                person.Phone = person.Phone.Trim();
+                person.Email = person.Email.Trim();
+                person.Address = person.Address.Trim();
+
+                patient.PersonID = person.PersonID;
                 patient.BloodType = bloodType;
                 patient.EmergencyContactPhone = emergencyPhone;
                 patient.InsurancePolicyNumber = policyNumber;
+                patient.InsuranceCompanyID = patient.InsuranceCompanyID is > 0 ? patient.InsuranceCompanyID : null;
 
-                bool updated = await _repo.UpdatePatient(patient, ct);
+                // داخل try في UpdatePatient بعد عمل Trim لـ phone و email:
+                var personByEmail = await _personRepo.GetPersonByEmail(person.Email, ct); // أو IsEmailUsedByOtherPersonAsync
+                if (personByEmail != null && personByEmail.PersonID != person.PersonID)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Email '{person.Email}' belongs to another person."),
+                        $"Duplicate Email in PatientServices.UpdatePatient (PatientID = {patient.PatientID}, PersonID = {person.PersonID})");
+                    return ServiceResult.Failure($"Email '{person.Email}' belongs to another person.", enServiceErrorType.Conflict);
+                }
+
+                var personByPhone = await _personRepo.GetPersonByPhone(person.Phone, ct);
+                if (personByPhone != null && personByPhone.PersonID != person.PersonID)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Phone '{person.Phone}' belongs to another person."),
+                        $"Duplicate Phone in PatientServices.UpdatePatient (PatientID = {patient.PatientID}, PersonID = {person.PersonID})");
+                    return ServiceResult.Failure($"Phone '{person.Phone}' belongs to another person.", enServiceErrorType.Conflict);
+                }
+
+                bool updated = await _repo.UpdatePatient(patient, person, ct);
                 if (!updated)
                 {
                     _logger.LogToConsole(
@@ -211,7 +269,6 @@ namespace CMSLogic.Patients
                 return ServiceResult.Failure("An unexpected error occurred while updating the patient.", enServiceErrorType.Unexpected);
             }
         }
-
         public async Task<ServiceResult> DeletePatient(int id, CancellationToken ct = default)
         {
             if (id <= 0)
@@ -442,6 +499,161 @@ namespace CMSLogic.Patients
                 _logger.LogToConsole(
                     new ArgumentException("InsurancePolicyNumber must be 50 characters or fewer.", nameof(patient.InsurancePolicyNumber)),
                     $"InsurancePolicyNumber length exceeded in PatientServices.{methodName} (PolicyNumber = '{patient.InsurancePolicyNumber}')");
+                return false;
+            }
+
+            return true;
+        }
+        private bool ValidatePersonFields(Person person, string methodName, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (person == null)
+            {
+                errorMessage = "Person data is required.";
+                _logger.LogToConsole(
+                    new ArgumentNullException(nameof(person)),
+                    $"Person is null in PatientServices.{methodName}");
+                return false;
+            }
+
+            string firstName = person.FirstName?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(firstName) || firstName.Length > 50)
+            {
+                errorMessage = "First name is required and must be 50 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("FirstName is required and must be 50 characters or fewer.", nameof(person.FirstName)),
+                    $"Invalid FirstName in PatientServices.{methodName} (FirstName = '{person.FirstName}')");
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(person.SecondName) && person.SecondName.Trim().Length > 50)
+            {
+                errorMessage = "Second name must be 50 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("SecondName must be 50 characters or fewer.", nameof(person.SecondName)),
+                    $"Invalid SecondName in PatientServices.{methodName} (SecondName = '{person.SecondName}')");
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(person.ThirdName) && person.ThirdName.Trim().Length > 50)
+            {
+                errorMessage = "Third name must be 50 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("ThirdName must be 50 characters or fewer.", nameof(person.ThirdName)),
+                    $"Invalid ThirdName in PatientServices.{methodName} (ThirdName = '{person.ThirdName}')");
+                return false;
+            }
+
+            string lastName = person.LastName?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(lastName) || lastName.Length > 50)
+            {
+                errorMessage = "Last name is required and must be 50 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("LastName is required and must be 50 characters or fewer.", nameof(person.LastName)),
+                    $"Invalid LastName in PatientServices.{methodName} (LastName = '{person.LastName}')");
+                return false;
+            }
+
+            // في SQL الجدول يحدد Gender كـ tinyint (NOT NULL)
+            if (person.Gender != 0 && person.Gender != 1)
+            {
+                errorMessage = "Gender is required.";
+                _logger.LogToConsole(
+                    new ArgumentException("Gender is required.", nameof(person.Gender)),
+                    $"Invalid Gender in PatientServices.{methodName} (Gender = '{person.Gender}')");
+                return false;
+            }
+
+            if (person.DateOfBirth == default || person.DateOfBirth > DateTime.Today)
+            {
+                errorMessage = "Date of birth is required and cannot be in the future.";
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(nameof(person.DateOfBirth), person.DateOfBirth, "Invalid DateOfBirth."),
+                    $"Invalid DateOfBirth in PatientServices.{methodName} (DateOfBirth = '{person.DateOfBirth}')");
+                return false;
+            }
+
+            string phone = person.Phone?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(phone) || phone.Length > 20)
+            {
+                errorMessage = "Phone is required and must be 20 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("Phone is required and must be 20 characters or fewer.", nameof(person.Phone)),
+                    $"Invalid Phone in PatientServices.{methodName} (Phone = '{person.Phone}')");
+                return false;
+            }
+
+            string email = person.Email?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(email) || email.Length > 100)
+            {
+                errorMessage = "Email is required and must be 100 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("Email is required and must be 100 characters or fewer.", nameof(person.Email)),
+                    $"Invalid Email in PatientServices.{methodName} (Email = '{person.Email}')");
+                return false;
+            }
+
+            string address = person.Address?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(address) || address.Length > 250)
+            {
+                errorMessage = "Address is required and must be 250 characters or fewer.";
+                _logger.LogToConsole(
+                    new ArgumentException("Address is required and must be 250 characters or fewer.", nameof(person.Address)),
+                    $"Invalid Address in PatientServices.{methodName} (Address = '{person.Address}')");
+                return false;
+            }
+
+            return true;
+        }
+        private bool ValidatePersonUpdateFields(Person person, string methodName, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            string firstName = person.FirstName?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(firstName) || firstName.Length > 50)
+            {
+                errorMessage = "First name is required and must be 50 characters or fewer.";
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(person.SecondName) && person.SecondName.Trim().Length > 50)
+            {
+                errorMessage = "Second name must be 50 characters or fewer.";
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(person.ThirdName) && person.ThirdName.Trim().Length > 50)
+            {
+                errorMessage = "Third name must be 50 characters or fewer.";
+                return false;
+            }
+
+            string lastName = person.LastName?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(lastName) || lastName.Length > 50)
+            {
+                errorMessage = "Last name is required and must be 50 characters or fewer.";
+                return false;
+            }
+
+            string phone = person.Phone?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(phone) || phone.Length > 20)
+            {
+                errorMessage = "Phone is required and must be 20 characters or fewer.";
+                return false;
+            }
+
+            string email = person.Email?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(email) || email.Length > 100)
+            {
+                errorMessage = "Email is required and must be 100 characters or fewer.";
+                return false;
+            }
+
+            string address = person.Address?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(address) || address.Length > 250)
+            {
+                errorMessage = "Address is required and must be 250 characters or fewer.";
                 return false;
             }
 

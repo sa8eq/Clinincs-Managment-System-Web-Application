@@ -1,4 +1,5 @@
 ﻿using CMSData.Repos.Doctors;
+using CMSData.Repos.Persons;
 using CMSEntities;
 using System;
 using System.Collections.Generic;
@@ -12,11 +13,13 @@ namespace CMSLogic.Doctors
         private const int MaxLicenseNumberLength = 50;
 
         private readonly DoctorRepo _repo;
+        private readonly PersonRepo _personRepo;
         private readonly clsConsoleLogger _logger;
 
-        public DoctorServices(DoctorRepo repo, clsConsoleLogger logger)
+        public DoctorServices(DoctorRepo repo, PersonRepo personRepo, clsConsoleLogger logger)
         {
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+            _personRepo = personRepo ?? throw new ArgumentNullException(nameof(personRepo));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -97,11 +100,24 @@ namespace CMSLogic.Doctors
             }
         }
 
-        public async Task<ServiceResult<List<DoctorsListDTO>>> GetAllDoctors(CancellationToken ct = default)
+        public async Task<ServiceResult<List<DoctorsListDTO>>> GetAllDoctors(int pageNumber = 1, int pageSize = 10, CancellationToken ct = default)
         {
+            if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
+            {
+                _logger.LogToConsole(
+                    new ArgumentOutOfRangeException(
+                        pageNumber < 1 ? nameof(pageNumber) : nameof(pageSize),
+                        $"Invalid pagination parameters: pageNumber = {pageNumber}, pageSize = {pageSize}"),
+                    "DoctorService.GetAllDoctors: Validation failed");
+
+                return ServiceResult<List<DoctorsListDTO>>.Failure(
+                    "Invalid pagination parameters. pageNumber must be >= 1 and pageSize must be between 1 and 100.",
+                    enServiceErrorType.Validation);
+            }
+
             try
             {
-                List<DoctorsListDTO> doctors = await _repo.GetAllDoctors(ct);
+                List<DoctorsListDTO> doctors = await _repo.GetAllDoctors(pageNumber, pageSize, ct);
                 return ServiceResult<List<DoctorsListDTO>>.Success(doctors);
             }
             catch (OperationCanceledException)
@@ -111,7 +127,9 @@ namespace CMSLogic.Doctors
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, "DoctorService.GetAllDoctors Failed");
-                return ServiceResult<List<DoctorsListDTO>>.Failure("An unexpected error occurred while retrieving doctors.", enServiceErrorType.Unexpected);
+                return ServiceResult<List<DoctorsListDTO>>.Failure(
+                    "An unexpected error occurred while retrieving doctors.",
+                    enServiceErrorType.Unexpected);
             }
         }
 
@@ -150,17 +168,34 @@ namespace CMSLogic.Doctors
             }
         }
 
-        public async Task<ServiceResult<int>> AddNewDoctor(Doctor doc, CancellationToken ct = default)
+        public async Task<ServiceResult<int>> AddNewDoctor(Doctor doc, Person per, CancellationToken ct = default)
         {
-            if (doc == null ||
-                doc.PersonID <= 0 ||
-                doc.SpecialtyID <= 0 ||
-                string.IsNullOrWhiteSpace(doc.LicenseNumber))
+            if (doc == null || per == null)
+            {
+                _logger.LogToConsole(
+                    new ArgumentNullException(doc == null ? nameof(doc) : nameof(per)),
+                    "DoctorService.AddNewDoctor: Doctor or Person is null");
+                return ServiceResult<int>.Failure("Doctor and person data are required.", enServiceErrorType.Validation);
+            }
+
+            if (doc.SpecialtyID <= 0 || string.IsNullOrWhiteSpace(doc.LicenseNumber))
             {
                 _logger.LogToConsole(
                     new ArgumentException("Invalid Doctor data"),
-                    $"DoctorService.AddNewDoctor: Validation failed (PersonID = {doc?.PersonID}, SpecialtyID = {doc?.SpecialtyID}, License = '{doc?.LicenseNumber}')");
+                    $"DoctorService.AddNewDoctor: Validation failed (SpecialtyID = {doc.SpecialtyID}, License = '{doc.LicenseNumber}')");
                 return ServiceResult<int>.Failure("Invalid doctor data provided.", enServiceErrorType.Validation);
+            }
+
+            if (string.IsNullOrWhiteSpace(per.FirstName) ||
+                string.IsNullOrWhiteSpace(per.LastName) ||
+                string.IsNullOrWhiteSpace(per.Phone) ||
+                string.IsNullOrWhiteSpace(per.Email) ||
+                string.IsNullOrWhiteSpace(per.Address))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Invalid Person data"),
+                    "DoctorService.AddNewDoctor: Missing required person fields");
+                return ServiceResult<int>.Failure("Required person fields are missing.", enServiceErrorType.Validation);
             }
 
             string cleanLicense = doc.LicenseNumber.Trim();
@@ -172,57 +207,96 @@ namespace CMSLogic.Doctors
                 return ServiceResult<int>.Failure($"License number cannot exceed {MaxLicenseNumberLength} characters.", enServiceErrorType.Validation);
             }
 
-            if (doc.HireDate == default)
-            {
-                doc.HireDate = DateTime.Today;
-            }
+            string cleanEmail = per.Email.Trim();
+            string cleanPhone = per.Phone.Trim();
 
-            try
-            {
-                bool exists = await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct);
-                if (exists)
-                {
-                    _logger.LogToConsole(
-                        new InvalidOperationException($"License number '{cleanLicense}' already exists"),
-                        $"DoctorService.AddNewDoctor: Duplicate License = '{cleanLicense}'");
-                    return ServiceResult<int>.Failure($"A doctor with license number '{cleanLicense}' already exists.", enServiceErrorType.Conflict);
-                }
-
-                doc.LicenseNumber = cleanLicense;
-                int newId = await _repo.AddNewDoctor(doc, ct);
-                if (newId <= 0)
-                {
-                    _logger.LogToConsole(
-                        new InvalidOperationException("Repository returned non-positive ID on AddNewDoctor"),
-                        $"DoctorService.AddNewDoctor: Failed to insert (PersonID = {doc.PersonID}, License = '{cleanLicense}')");
-                    return ServiceResult<int>.Failure("Failed to add the doctor.", enServiceErrorType.Unexpected);
-                }
-
-                return ServiceResult<int>.Success(newId);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogToConsole(ex, $"DoctorService.AddNewDoctor(PersonID = {doc.PersonID}, License = {doc.LicenseNumber}) Failed");
-                return ServiceResult<int>.Failure("An unexpected error occurred while adding the doctor.", enServiceErrorType.Unexpected);
-            }
-        }
-
-        public async Task<ServiceResult> UpdateDoctor(Doctor doc, CancellationToken ct = default)
-        {
-            if (doc == null ||
-                doc.DoctorID <= 0 ||
-                doc.PersonID <= 0 ||
-                doc.SpecialtyID <= 0 ||
-                string.IsNullOrWhiteSpace(doc.LicenseNumber))
+            if (await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct))
             {
                 _logger.LogToConsole(
-                    new ArgumentException("Invalid Doctor data for update"),
-                    $"DoctorService.UpdateDoctor: Validation failed (DoctorID = {doc?.DoctorID}, PersonID = {doc?.PersonID}, SpecialtyID = {doc?.SpecialtyID}, License = '{doc?.LicenseNumber}')");
+                    new InvalidOperationException($"License number '{cleanLicense}' already exists"),
+                    $"DoctorService.AddNewDoctor: Duplicate License = '{cleanLicense}'");
+                return ServiceResult<int>.Failure($"A doctor with license number '{cleanLicense}' already exists.", enServiceErrorType.Conflict);
+            }
+
+            if (await _personRepo.IsPersonExistsByEmail(cleanEmail, ct))
+            {
+                _logger.LogToConsole(
+                    new InvalidOperationException($"Email '{cleanEmail}' already exists"),
+                    $"DoctorService.AddNewDoctor: Duplicate Email = '{cleanEmail}'");
+                return ServiceResult<int>.Failure($"Email '{cleanEmail}' is already in use.", enServiceErrorType.Conflict);
+            }
+
+            if (await _personRepo.IsPersonExistsByPhone(cleanPhone, ct))
+            {
+                _logger.LogToConsole(
+                    new InvalidOperationException($"Phone '{cleanPhone}' already exists"),
+                    $"DoctorService.AddNewDoctor: Duplicate Phone = '{cleanPhone}'");
+                return ServiceResult<int>.Failure($"Phone '{cleanPhone}' is already in use.", enServiceErrorType.Conflict);
+            }
+
+            per.PersonID = 0;
+            per.FirstName = per.FirstName.Trim();
+            per.SecondName = string.IsNullOrWhiteSpace(per.SecondName) ? null : per.SecondName.Trim();
+            per.ThirdName = string.IsNullOrWhiteSpace(per.ThirdName) ? null : per.ThirdName.Trim();
+            per.LastName = per.LastName.Trim();
+            per.Phone = cleanPhone;
+            per.Email = cleanEmail;
+            per.Address = per.Address.Trim();
+            per.CreatedAt = per.CreatedAt == default ? DateTime.UtcNow : per.CreatedAt;
+
+            doc.DoctorID = 0;
+            doc.PersonID = 0;
+            doc.LicenseNumber = cleanLicense;
+            doc.HireDate = doc.HireDate == default ? DateTime.Today : doc.HireDate;
+
+            int newId = await _repo.AddNewDoctor(doc, per, ct);
+            if (newId <= 0)
+            {
+                _logger.LogToConsole(
+                    new InvalidOperationException("Repository returned non-positive ID on AddNewDoctor"),
+                    $"DoctorService.AddNewDoctor: Failed to insert (License = '{cleanLicense}')");
+                return ServiceResult<int>.Failure("Failed to add the doctor.", enServiceErrorType.Unexpected);
+            }
+
+            return ServiceResult<int>.Success(newId);
+        }
+
+        public async Task<ServiceResult> UpdateDoctor(Doctor doc, Person person, CancellationToken ct = default)
+        {
+            if (doc == null || person == null || doc.DoctorID <= 0 || person.PersonID <= 0)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Invalid Doctor or Person data for update."),
+                    $"DoctorService.UpdateDoctor: Invalid IDs (DoctorID = {doc?.DoctorID}, PersonID = {person?.PersonID})");
+                return ServiceResult.Failure("Valid doctor and person IDs are required for update.", enServiceErrorType.Validation);
+            }
+
+            if (doc.PersonID != person.PersonID)
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Doctor PersonID does not match Person ID."),
+                    $"DoctorService.UpdateDoctor: PersonID mismatch (Doctor.PersonID = {doc.PersonID}, Person.PersonID = {person.PersonID})");
+                return ServiceResult.Failure("Doctor PersonID does not match Person ID.", enServiceErrorType.Validation);
+            }
+
+            if (doc.SpecialtyID <= 0 || string.IsNullOrWhiteSpace(doc.LicenseNumber))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Invalid Doctor data for update."),
+                    $"DoctorService.UpdateDoctor: Validation failed (SpecialtyID = {doc.SpecialtyID}, License = '{doc.LicenseNumber}')");
                 return ServiceResult.Failure("Invalid doctor data provided for update.", enServiceErrorType.Validation);
+            }
+
+            if (string.IsNullOrWhiteSpace(person.FirstName) ||
+                string.IsNullOrWhiteSpace(person.LastName) ||
+                string.IsNullOrWhiteSpace(person.Phone) ||
+                string.IsNullOrWhiteSpace(person.Email) ||
+                string.IsNullOrWhiteSpace(person.Address))
+            {
+                _logger.LogToConsole(
+                    new ArgumentException("Missing required person fields."),
+                    $"DoctorService.UpdateDoctor: Missing required person fields (PersonID = {person.PersonID})");
+                return ServiceResult.Failure("Required person fields are missing.", enServiceErrorType.Validation);
             }
 
             string cleanLicense = doc.LicenseNumber.Trim();
@@ -253,6 +327,7 @@ namespace CMSLogic.Doctors
                     return ServiceResult.Failure($"Doctor with ID {doc.DoctorID} was not found.", enServiceErrorType.NotFound);
                 }
 
+                // 1. فحص رخصة الطب مع تجاهل الطبيب نفسه
                 if (!string.Equals(existingDoctor.LicenseNumber, cleanLicense, StringComparison.OrdinalIgnoreCase))
                 {
                     bool duplicateLicense = await _repo.IsDoctorExistsByLicenseNumber(cleanLicense, ct);
@@ -265,14 +340,45 @@ namespace CMSLogic.Doctors
                     }
                 }
 
+                // تنظيف بيانات الشخص قبل فحص الإيميل والهاتف
+                person.FirstName = person.FirstName.Trim();
+                person.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                person.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                person.LastName = person.LastName.Trim();
+                person.Phone = person.Phone.Trim();
+                person.Email = person.Email.Trim();
+                person.Address = person.Address.Trim();
+
+                // 2. فحص الإيميل مع تجاهل الشخص نفسه
+                var personByEmail = await _personRepo.GetPersonByEmail(person.Email, ct);
+                if (personByEmail != null && personByEmail.PersonID != person.PersonID)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Email '{person.Email}' belongs to another person."),
+                        $"DoctorService.UpdateDoctor: Duplicate Email = '{person.Email}' (DoctorID = {doc.DoctorID}, PersonID = {person.PersonID})");
+                    return ServiceResult.Failure($"Email '{person.Email}' belongs to another person.", enServiceErrorType.Conflict);
+                }
+
+                // 3. فحص الهاتف مع تجاهل الشخص نفسه
+                var personByPhone = await _personRepo.GetPersonByPhone(person.Phone, ct);
+                if (personByPhone != null && personByPhone.PersonID != person.PersonID)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Phone '{person.Phone}' belongs to another person."),
+                        $"DoctorService.UpdateDoctor: Duplicate Phone = '{person.Phone}' (DoctorID = {doc.DoctorID}, PersonID = {person.PersonID})");
+                    return ServiceResult.Failure($"Phone '{person.Phone}' belongs to another person.", enServiceErrorType.Conflict);
+                }
+
+                doc.PersonID = person.PersonID;
                 doc.LicenseNumber = cleanLicense;
-                bool updated = await _repo.UpdateDoctor(doc, ct);
+
+                bool updated = await _repo.UpdateDoctor(doc, person, ct);
                 if (!updated)
                 {
                     _logger.LogToConsole(
-                        new InvalidOperationException($"Failed to update Doctor with ID {doc.DoctorID}"),
+                        new KeyNotFoundException($"Doctor with ID {doc.DoctorID} was not found or could not be updated"),
                         $"DoctorService.UpdateDoctor: Repository returned false for DoctorID = {doc.DoctorID}");
-                    return ServiceResult.Failure($"Failed to update doctor with ID {doc.DoctorID}.", enServiceErrorType.Unexpected);
+                    return ServiceResult.Failure($"Doctor with ID {doc.DoctorID} was not found or could not be updated.", enServiceErrorType.NotFound);
                 }
 
                 return ServiceResult.Success();
@@ -287,7 +393,6 @@ namespace CMSLogic.Doctors
                 return ServiceResult.Failure("An unexpected error occurred while updating the doctor.", enServiceErrorType.Unexpected);
             }
         }
-
         public async Task<ServiceResult> DeleteDoctor(int doctorID, CancellationToken ct = default)
         {
             if (doctorID <= 0)

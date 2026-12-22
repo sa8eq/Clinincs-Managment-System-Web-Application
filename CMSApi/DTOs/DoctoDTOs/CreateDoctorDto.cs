@@ -47,7 +47,6 @@ namespace CMSApi.DTOs.DoctorsDTOs
         [StringLength(50, ErrorMessage = "License number must be 50 characters or fewer.")]
         public string LicenseNumber { get; set; } = string.Empty;
 
-        public DateTime? HireDate { get; set; }
 
         public bool IsActive { get; set; } = true;
     }

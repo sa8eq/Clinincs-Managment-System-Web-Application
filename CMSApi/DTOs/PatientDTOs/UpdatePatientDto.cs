@@ -7,14 +7,12 @@ namespace CMSApi.DTOs.PatientDTOs
 {
     public class UpdatePatientDto
     {
-        // المعرّفات
         [Range(1, int.MaxValue, ErrorMessage = "PatientID must be greater than zero.")]
         public int PatientID { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "PersonID must be greater than zero.")]
         public int PersonID { get; set; }
 
-        // بيانات الشخص
         [Required(ErrorMessage = "First name is required.")]
         [StringLength(50, ErrorMessage = "First name must be 50 characters or fewer.")]
         public string FirstName { get; set; } = string.Empty;
@@ -29,12 +27,6 @@ namespace CMSApi.DTOs.PatientDTOs
         [StringLength(50, ErrorMessage = "Last name must be 50 characters or fewer.")]
         public string LastName { get; set; } = string.Empty;
 
-        [Range(0, 1, ErrorMessage = "Gender must be 0 or 1.")]
-        public byte Gender { get; set; }
-
-        [Required(ErrorMessage = "Date of birth is required.")]
-        public DateTime DateOfBirth { get; set; }
-
         [Required(ErrorMessage = "Phone number is required.")]
         [StringLength(20, ErrorMessage = "Phone number must be 20 characters or fewer.")]
         public string Phone { get; set; } = string.Empty;
@@ -48,7 +40,6 @@ namespace CMSApi.DTOs.PatientDTOs
         [StringLength(250, ErrorMessage = "Address must be 250 characters or fewer.")]
         public string Address { get; set; } = string.Empty;
 
-        // بيانات المريض
         [Required(ErrorMessage = "Blood type is required.")]
         [StringLength(5, ErrorMessage = "Blood type must be 5 characters or fewer.")]
         public string BloodType { get; set; } = string.Empty;
