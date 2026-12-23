@@ -3,10 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMS_UI\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{557D7D7D-9949-468C-928F-9E6F439DDFDD}|..\\CMSData\\CMSData.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsdata\\repos\\doctors\\doctorrepo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{557D7D7D-9949-468C-928F-9E6F439DDFDD}|..\\CMSData\\CMSData.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsdata\\repos\\users\\userrepo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{557D7D7D-9949-468C-928F-9E6F439DDFDD}|..\\CMSData\\CMSData.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsdata\\repos\\patients\\patientrepo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\controllers\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\userdtos\\userdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\userdtos\\updateuserdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -15,40 +21,74 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 813,
+          "DockedWidth": 3402,
           "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "DoctorRepo.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Doctors\\DoctorRepo.cs",
-              "RelativeDocumentMoniker": "..\\CMSData\\Repos\\Doctors\\DoctorRepo.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Doctors\\DoctorRepo.cs",
-              "RelativeToolTip": "..\\CMSData\\Repos\\Doctors\\DoctorRepo.cs",
-              "ViewState": "AgIAAOIAAAAAAAAAAAAUwP8AAAAJAAAAAAAAAA==",
+              "Title": "UserRepo.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Users\\UserRepo.cs",
+              "RelativeDocumentMoniker": "..\\CMSData\\Repos\\Users\\UserRepo.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Users\\UserRepo.cs",
+              "RelativeToolTip": "..\\CMSData\\Repos\\Users\\UserRepo.cs",
+              "ViewState": "AgIAAN8AAAAAAAAAAAAUwPkAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-22T18:14:46.808Z",
+              "WhenOpened": "2026-12-23T16:29:00.347Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "UserController.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\UserController.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\Controllers\\UserController.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\UserController.cs",
+              "RelativeToolTip": "..\\CMSApi\\Controllers\\UserController.cs",
+              "ViewState": "AgIAALIBAAAAAAAAAAAAAL4BAAA0AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T11:56:29.206Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }
           ]
         },
         {
-          "DockedWidth": 591,
+          "DockedWidth": 232,
           "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "PatientRepo.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Patients\\PatientRepo.cs",
-              "RelativeDocumentMoniker": "..\\CMSData\\Repos\\Patients\\PatientRepo.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Patients\\PatientRepo.cs",
-              "RelativeToolTip": "..\\CMSData\\Repos\\Patients\\PatientRepo.cs",
-              "ViewState": "AgIAAA8BAAAAAAAAAAAAACgBAAAAAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "UserDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAUwBoAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-22T19:46:25.801Z",
+              "WhenOpened": "2026-12-23T15:55:19.354Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        },
+        {
+          "DockedWidth": 197,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "UpdateUserDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAALiEwB0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T15:26:37.574Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }

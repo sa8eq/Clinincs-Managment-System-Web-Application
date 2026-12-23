@@ -9,6 +9,9 @@ namespace CMSApi.DTOs.UserDTOs
         [Range(1, int.MaxValue, ErrorMessage = "UserID must be greater than zero.")]
         public int UserID { get; set; }
 
+        [Range(1, int.MaxValue, ErrorMessage = "PersonID must be greater than zero.")]
+        public int PersonID { get; set; }
+
         // بيانات الشخص
         [Required(ErrorMessage = "First name is required.")]
         [StringLength(50, ErrorMessage = "First name must be 50 characters or fewer.")]

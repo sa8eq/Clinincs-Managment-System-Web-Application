@@ -18,90 +18,168 @@ namespace CMSData.Repos.Users
             _dbcontext = dbcontext;
             _logger = logger;
         }
-        public async Task<int> AddNewUser(User user, CancellationToken ct = default)
+        public async Task<int> AddNewUser(User user, Person person, CancellationToken ct = default)
         {
-            if (user == null)
+            if (user == null || person == null)
             {
                 _logger.LogToConsole(
-                    new ArgumentNullException(nameof(user)),
-                    "User object is null in UserRepo.AddNewUser");
+                    new ArgumentNullException(user == null ? nameof(user) : nameof(person)),
+                    "User or Person object is null in UserRepo.AddNewUser");
                 return -1;
             }
 
-            if (user.PersonID <= 0 || user.RoleID <= 0 || string.IsNullOrWhiteSpace(user.Username) || string.IsNullOrWhiteSpace(user.PasswordHash))
+            if (user.RoleID <= 0 ||
+                string.IsNullOrWhiteSpace(user.Username) ||
+                string.IsNullOrWhiteSpace(user.PasswordHash) ||
+                string.IsNullOrWhiteSpace(person.FirstName) ||
+                string.IsNullOrWhiteSpace(person.LastName) ||
+                string.IsNullOrWhiteSpace(person.Phone) ||
+                string.IsNullOrWhiteSpace(person.Email) ||
+                string.IsNullOrWhiteSpace(person.Address))
             {
                 _logger.LogToConsole(
-                    new ArgumentException("PersonID, RoleID, Username, and PasswordHash are required."),
-                    $"Invalid User data in UserRepo.AddNewUser (PersonID = {user.PersonID}, RoleID = {user.RoleID}, Username = {user.Username})");
+                    new ArgumentException("Required User or Person fields are missing."),
+                    $"Invalid User/Person data in UserRepo.AddNewUser (RoleID = {user.RoleID}, Username = {user.Username})");
                 return -1;
             }
 
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
             try
             {
+                person.PersonID = 0;
+                person.FirstName = person.FirstName.Trim();
+                person.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                person.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                person.LastName = person.LastName.Trim();
+                person.Phone = person.Phone.Trim();
+                person.Email = person.Email.Trim();
+                person.Address = person.Address.Trim();
+                person.CreatedAt = person.CreatedAt == default ? DateTime.Now : person.CreatedAt;
+
+                await _dbcontext.Persons.AddAsync(person, ct);
+                await _dbcontext.SaveChangesAsync(ct);
+
+                if (person.PersonID <= 0)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return -1;
+                }
+
+                user.UserID = 0;
+                user.PersonID = person.PersonID;
                 user.Username = user.Username.Trim();
 
                 await _dbcontext.Users.AddAsync(user, ct);
                 await _dbcontext.SaveChangesAsync(ct);
+
+                if (user.UserID <= 0)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return -1;
+                }
+
+                await transaction.CommitAsync(ct);
                 return user.UserID;
             }
             catch (OperationCanceledException)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 _logger.LogToConsole(ex, "Error in UserRepo.AddNewUser");
                 return -1;
             }
         }
 
-        public async Task<bool> UpdateUser(User user, CancellationToken ct = default)
+        public async Task<bool> UpdateUser(User user, Person person, CancellationToken ct = default)
         {
-            if (user == null || user.UserID <= 0)
+            if (user == null || person == null || user.UserID <= 0 || person.PersonID <= 0)
             {
                 _logger.LogToConsole(
-                    user == null
-                        ? new ArgumentNullException(nameof(user))
-                        : new ArgumentOutOfRangeException(nameof(user.UserID), user.UserID, "UserID must be greater than zero."),
-                    $"Invalid User data in UserRepo.UpdateUser (UserID = {user?.UserID})");
+                    new ArgumentException("User, Person, UserID, and PersonID are required."),
+                    $"Invalid User/Person data in UserRepo.UpdateUser (UserID = {user?.UserID}, PersonID = {person?.PersonID})");
                 return false;
             }
 
-            if (user.RoleID <= 0 || string.IsNullOrWhiteSpace(user.Username) || string.IsNullOrWhiteSpace(user.PasswordHash))
+            if (user.RoleID <= 0 ||
+                string.IsNullOrWhiteSpace(user.Username) ||
+                string.IsNullOrWhiteSpace(user.PasswordHash) ||
+                string.IsNullOrWhiteSpace(person.FirstName) ||
+                string.IsNullOrWhiteSpace(person.LastName) ||
+                string.IsNullOrWhiteSpace(person.Phone) ||
+                string.IsNullOrWhiteSpace(person.Email) ||
+                string.IsNullOrWhiteSpace(person.Address))
             {
                 _logger.LogToConsole(
-                    new ArgumentException("RoleID, Username, and PasswordHash are required."),
-                    $"Invalid User fields in UserRepo.UpdateUser (UserID = {user.UserID})");
+                    new ArgumentException("Required User or Person fields are missing."),
+                    $"Invalid User/Person fields in UserRepo.UpdateUser (UserID = {user.UserID}, PersonID = {person.PersonID})");
                 return false;
             }
 
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
             try
             {
-                User? existing = await _dbcontext.Users
+                // 1. جلب وتحديث الشخص أولاً
+                Person? existingPerson = await _dbcontext.Persons
+                    .FirstOrDefaultAsync(p => p.PersonID == person.PersonID, ct);
+
+                if (existingPerson == null)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    _logger.LogToConsole(
+                        new KeyNotFoundException($"Person with ID {person.PersonID} was not found."),
+                        $"Person not found in UserRepo.UpdateUser (PersonID = {person.PersonID})");
+                    return false;
+                }
+
+                existingPerson.FirstName = person.FirstName.Trim();
+                existingPerson.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                existingPerson.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                existingPerson.LastName = person.LastName.Trim();
+                existingPerson.Gender = person.Gender;
+                existingPerson.DateOfBirth = person.DateOfBirth;
+                existingPerson.Phone = person.Phone.Trim();
+                existingPerson.Email = person.Email.Trim();
+                existingPerson.Address = person.Address.Trim();
+
+                await _dbcontext.SaveChangesAsync(ct);
+
+                // 2. جلب وتحديث المستخدم ثانياً
+                User? existingUser = await _dbcontext.Users
                     .FirstOrDefaultAsync(u => u.UserID == user.UserID, ct);
 
-                if (existing == null)
+                if (existingUser == null)
                 {
+                    await transaction.RollbackAsync(CancellationToken.None);
                     _logger.LogToConsole(
                         new KeyNotFoundException($"User with ID {user.UserID} was not found."),
                         $"User not found in UserRepo.UpdateUser (UserID = {user.UserID})");
                     return false;
                 }
 
-                existing.Username = user.Username.Trim();
-                existing.PasswordHash = user.PasswordHash;
-                existing.RoleID = user.RoleID;
-                existing.IsActive = user.IsActive;
+                existingUser.PersonID = existingPerson.PersonID;
+                existingUser.Username = user.Username.Trim();
+                existingUser.PasswordHash = user.PasswordHash;
+                existingUser.RoleID = user.RoleID;
+                existingUser.IsActive = user.IsActive;
 
-                return await _dbcontext.SaveChangesAsync(ct) > 0;
+                await _dbcontext.SaveChangesAsync(ct);
+
+                await transaction.CommitAsync(ct);
+                return true;
             }
             catch (OperationCanceledException)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, $"Error in UserRepo.UpdateUser (UserID = {user.UserID})");
+                await transaction.RollbackAsync(CancellationToken.None);
+                _logger.LogToConsole(ex, $"Error in UserRepo.UpdateUser (UserID = {user.UserID}, PersonID = {person.PersonID})");
                 return false;
             }
         }
@@ -115,18 +193,57 @@ namespace CMSData.Repos.Users
                 return false;
             }
 
+            await using var transaction = await _dbcontext.Database.BeginTransactionAsync(ct);
             try
             {
-                return await _dbcontext.Users
+                // 1. جلب المستخدم أولاً للحصول على PersonID
+                var userInfo = await _dbcontext.Users
                     .Where(u => u.UserID == userID)
-                    .ExecuteDeleteAsync(ct) > 0;
+                    .Select(u => new { u.UserID, u.PersonID })
+                    .FirstOrDefaultAsync(ct);
+
+                if (userInfo == null)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return false;
+                }
+
+                // 2. حذف المستخدم أولاً (لفك ارتباط Foreign Key قبل حذف الشخص)
+                int deletedUsers = await _dbcontext.Users
+                    .Where(u => u.UserID == userID)
+                    .ExecuteDeleteAsync(ct);
+
+                if (deletedUsers <= 0)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    return false;
+                }
+
+                // 3. حذف الشخص المرتبط ثانياً
+                if (userInfo.PersonID > 0)
+                {
+                    int deletedPersons = await _dbcontext.Persons
+                        .Where(p => p.PersonID == userInfo.PersonID)
+                        .ExecuteDeleteAsync(ct);
+
+                    if (deletedPersons <= 0)
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                        return false;
+                    }
+                }
+
+                await transaction.CommitAsync(ct);
+                return true;
             }
             catch (OperationCanceledException)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync(CancellationToken.None);
                 _logger.LogToConsole(ex, $"Error in UserRepo.DeleteUser (UserID = {userID})");
                 return false;
             }

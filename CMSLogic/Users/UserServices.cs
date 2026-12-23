@@ -1,21 +1,23 @@
-﻿using CMSData.Repos.Users;
+﻿using CMSData.Repos.Persons;
+using CMSData.Repos.Users;
 using CMSEntities;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-
 namespace CMSLogic.Users
 {
     public class UserServices
     {
         private readonly UserRepo _repo;
+        private readonly PersonRepo _personRepo;
         private readonly clsConsoleLogger _logger;
 
-        public UserServices(UserRepo repo, clsConsoleLogger logger)
+        public UserServices(UserRepo repo, PersonRepo personRepo, clsConsoleLogger logger)
         {
-            _repo = repo;
-            _logger = logger;
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+            _personRepo = personRepo ?? throw new ArgumentNullException(nameof(personRepo));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public async Task<ServiceResult<User>> GetUserByID(int userID, CancellationToken ct = default)
@@ -192,15 +194,54 @@ namespace CMSLogic.Users
             }
         }
 
-        public async Task<ServiceResult<int>> AddNewUser(User user, CancellationToken ct = default)
+        public async Task<ServiceResult<int>> AddNewUser(User user, Person person, CancellationToken ct = default)
         {
+            if (person == null)
+            {
+                _logger.LogToConsole(
+                    new ArgumentNullException(nameof(person)),
+                    "Person object is null in UserServices.AddNewUser");
+                return ServiceResult<int>.Failure("Person data is required.", enServiceErrorType.Validation);
+            }
+
+            // ضبط مؤقت للتحقق من صحة حقول User قبل حفظ Person الجديد
+            int originalPersonId = user?.PersonID ?? 0;
+            if (user != null && user.PersonID <= 0)
+            {
+                user.PersonID = 1;
+            }
+
             if (!ValidateUser(user, isUpdate: false, out string validationError))
                 return ServiceResult<int>.Failure(validationError, enServiceErrorType.Validation);
 
             try
             {
                 string normalizedUsername = user!.Username.Trim();
+                string normalizedEmail = person.Email?.Trim() ?? string.Empty;
+                string normalizedPhone = person.Phone?.Trim() ?? string.Empty;
+
+                if (string.IsNullOrWhiteSpace(normalizedEmail) || normalizedEmail.Length > 100)
+                {
+                    return ServiceResult<int>.Failure("Email is required and must be 100 characters or fewer.", enServiceErrorType.Validation);
+                }
+
+                if (string.IsNullOrWhiteSpace(normalizedPhone) || normalizedPhone.Length > 20)
+                {
+                    return ServiceResult<int>.Failure("Phone number is required and must be 20 characters or fewer.", enServiceErrorType.Validation);
+                }
+
                 user.Username = normalizedUsername;
+                user.PersonID = originalPersonId;
+
+                person.PersonID = 0;
+                person.FirstName = person.FirstName.Trim();
+                person.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                person.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                person.LastName = person.LastName.Trim();
+                person.Email = normalizedEmail;
+                person.Phone = normalizedPhone;
+                person.Address = person.Address.Trim();
+                person.CreatedAt = person.CreatedAt == default ? DateTime.Now : person.CreatedAt;
 
                 var usernameExistsCheck = await IsUserExistsByUsername(normalizedUsername, ct);
                 if (!usernameExistsCheck.IsSuccess)
@@ -213,19 +254,26 @@ namespace CMSLogic.Users
                     return ServiceResult<int>.Failure($"Username '{normalizedUsername}' is already in use.", enServiceErrorType.Conflict);
                 }
 
-                var personExistsCheck = await IsUserExistsByPersonID(user.PersonID, ct);
-                if (!personExistsCheck.IsSuccess)
-                    return ServiceResult<int>.Failure(personExistsCheck.ErrorMessage, personExistsCheck.ErrorType);
-                if (personExistsCheck.Data)
+                bool emailExists = await _personRepo.IsPersonExistsByEmail(normalizedEmail, ct);
+                if (emailExists)
                 {
                     _logger.LogToConsole(
-                        new InvalidOperationException($"PersonID {user.PersonID} already has a user account."),
-                        $"Duplicate PersonID in UserServices.AddNewUser (PersonID = {user.PersonID})");
-                    return ServiceResult<int>.Failure($"Person with ID {user.PersonID} already has a user account.", enServiceErrorType.Conflict);
+                        new InvalidOperationException($"Email '{normalizedEmail}' is already in use."),
+                        $"Duplicate Email in UserServices.AddNewUser (Email = '{normalizedEmail}')");
+                    return ServiceResult<int>.Failure($"A person with email '{normalizedEmail}' already exists.", enServiceErrorType.Conflict);
+                }
+
+                bool phoneExists = await _personRepo.IsPersonExistsByPhone(normalizedPhone, ct);
+                if (phoneExists)
+                {
+                    _logger.LogToConsole(
+                        new InvalidOperationException($"Phone '{normalizedPhone}' is already in use."),
+                        $"Duplicate Phone in UserServices.AddNewUser (Phone = '{normalizedPhone}')");
+                    return ServiceResult<int>.Failure($"A person with phone '{normalizedPhone}' already exists.", enServiceErrorType.Conflict);
                 }
 
                 // TODO: Apply password Hashing & Salting here during the API / pre-frontend security phase.
-                int newId = await _repo.AddNewUser(user, ct);
+                int newId = await _repo.AddNewUser(user, person, ct);
                 if (newId <= 0)
                 {
                     _logger.LogToConsole(
@@ -247,8 +295,16 @@ namespace CMSLogic.Users
             }
         }
 
-        public async Task<ServiceResult> UpdateUser(User user, CancellationToken ct = default)
+        public async Task<ServiceResult> UpdateUser(User user, Person person, CancellationToken ct = default)
         {
+            if (person == null)
+            {
+                _logger.LogToConsole(
+                    new ArgumentNullException(nameof(person)),
+                    "Person object is null in UserServices.UpdateUser");
+                return ServiceResult.Failure("Person data is required.", enServiceErrorType.Validation);
+            }
+
             if (!ValidateUser(user, isUpdate: true, out string validationError))
                 return ServiceResult.Failure(validationError, enServiceErrorType.Validation);
 
@@ -263,33 +319,104 @@ namespace CMSLogic.Users
                     return ServiceResult.Failure($"User with ID {user.UserID} was not found.", enServiceErrorType.NotFound);
                 }
 
-                string normalizedUsername = user.Username.Trim();
-                user.Username = normalizedUsername;
+                int targetPersonId = existingUser.PersonID > 0 ? existingUser.PersonID : person.PersonID;
+                if (targetPersonId <= 0)
+                    return ServiceResult.Failure("Valid Person ID is required.", enServiceErrorType.Validation);
 
-                User? userWithSameUsername = await _repo.GetUserByUsername(normalizedUsername, ct);
-                if (userWithSameUsername != null && userWithSameUsername.UserID != user.UserID)
+                Person? existingPerson = await _personRepo.GetPersonByID(targetPersonId, ct);
+                if (existingPerson == null)
                 {
                     _logger.LogToConsole(
-                        new InvalidOperationException($"Username '{normalizedUsername}' is already used by another user."),
-                        $"Duplicate username in UserServices.UpdateUser (UserID = {user.UserID}, Username = {normalizedUsername})");
-                    return ServiceResult.Failure($"Username '{normalizedUsername}' is already used by another user.", enServiceErrorType.Conflict);
+                        new KeyNotFoundException($"Person with ID {targetPersonId} was not found."),
+                        $"Person not found in UserServices.UpdateUser (PersonID = {targetPersonId})");
+                    return ServiceResult.Failure($"Person with ID {targetPersonId} was not found.", enServiceErrorType.NotFound);
                 }
 
-                User? userWithSamePerson = await _repo.GetUserByPersonID(user.PersonID, ct);
+                string normalizedUsername = user.Username.Trim();
+                string normalizedEmail = person.Email?.Trim() ?? string.Empty;
+                string normalizedPhone = person.Phone?.Trim() ?? string.Empty;
+
+                if (string.IsNullOrWhiteSpace(normalizedEmail) || normalizedEmail.Length > 100)
+                    return ServiceResult.Failure("Email is required and must be 100 characters or fewer.", enServiceErrorType.Validation);
+
+                if (string.IsNullOrWhiteSpace(normalizedPhone) || normalizedPhone.Length > 20)
+                    return ServiceResult.Failure("Phone number is required and must be 20 characters or fewer.", enServiceErrorType.Validation);
+
+                // 1. التحقق من تكرار Username مع تجاهل المستخدم الحالي
+                if (!string.Equals(existingUser.Username, normalizedUsername, StringComparison.OrdinalIgnoreCase))
+                {
+                    User? userWithSameUsername = await _repo.GetUserByUsername(normalizedUsername, ct);
+                    if (userWithSameUsername != null && userWithSameUsername.UserID != user.UserID)
+                    {
+                        _logger.LogToConsole(
+                            new InvalidOperationException($"Username '{normalizedUsername}' is already used by another user."),
+                            $"Duplicate username in UserServices.UpdateUser (UserID = {user.UserID}, Username = {normalizedUsername})");
+                        return ServiceResult.Failure($"Username '{normalizedUsername}' is already used by another user.", enServiceErrorType.Conflict);
+                    }
+                }
+
+                // 2. التحقق من تكرار Email مع تجاهل الشخص المرتبط بالمستخدم الحالي
+                if (!string.Equals(existingPerson.Email, normalizedEmail, StringComparison.OrdinalIgnoreCase))
+                {
+                    Person? personWithSameEmail = await _personRepo.GetPersonByEmail(normalizedEmail, ct);
+                    if (personWithSameEmail != null && personWithSameEmail.PersonID != existingPerson.PersonID)
+                    {
+                        _logger.LogToConsole(
+                            new InvalidOperationException($"Email '{normalizedEmail}' is already used by another person."),
+                            $"Duplicate Email in UserServices.UpdateUser (UserID = {user.UserID}, Email = '{normalizedEmail}')");
+                        return ServiceResult.Failure($"Email '{normalizedEmail}' is already used by another person.", enServiceErrorType.Conflict);
+                    }
+                }
+
+                // 3. التحقق من تكرار Phone مع تجاهل الشخص المرتبط بالمستخدم الحالي
+                if (!string.Equals(existingPerson.Phone, normalizedPhone, StringComparison.OrdinalIgnoreCase))
+                {
+                    bool phoneExists = await _personRepo.IsPersonExistsByPhone(normalizedPhone, ct);
+                    if (phoneExists)
+                    {
+                        _logger.LogToConsole(
+                            new InvalidOperationException($"Phone '{normalizedPhone}' is already used by another person."),
+                            $"Duplicate Phone in UserServices.UpdateUser (UserID = {user.UserID}, Phone = '{normalizedPhone}')");
+                        return ServiceResult.Failure($"Phone '{normalizedPhone}' is already used by another person.", enServiceErrorType.Conflict);
+                    }
+                }
+
+                // 4. التحقق من عدم ربط PersonID بمستخدم آخر
+                User? userWithSamePerson = await _repo.GetUserByPersonID(existingPerson.PersonID, ct);
                 if (userWithSamePerson != null && userWithSamePerson.UserID != user.UserID)
                 {
                     _logger.LogToConsole(
-                        new InvalidOperationException($"PersonID {user.PersonID} is already linked to another user."),
-                        $"Duplicate PersonID in UserServices.UpdateUser (UserID = {user.UserID}, PersonID = {user.PersonID})");
-                    return ServiceResult.Failure($"Person with ID {user.PersonID} is already linked to another user.", enServiceErrorType.Conflict);
+                        new InvalidOperationException($"PersonID {existingPerson.PersonID} is already linked to another user."),
+                        $"Duplicate PersonID in UserServices.UpdateUser (UserID = {user.UserID}, PersonID = {existingPerson.PersonID})");
+                    return ServiceResult.Failure($"Person with ID {existingPerson.PersonID} is already linked to another user.", enServiceErrorType.Conflict);
                 }
 
-                // TODO: Handle password Hashing & Salting safely when password changes during the API / pre-frontend security phase.
-                bool updated = await _repo.UpdateUser(user, ct);
+                // تنظيف وتجهيز كيان Person
+                person.PersonID = existingPerson.PersonID;
+                person.FirstName = string.IsNullOrWhiteSpace(person.FirstName) ? existingPerson.FirstName : person.FirstName.Trim();
+                person.SecondName = string.IsNullOrWhiteSpace(person.SecondName) ? null : person.SecondName.Trim();
+                person.ThirdName = string.IsNullOrWhiteSpace(person.ThirdName) ? null : person.ThirdName.Trim();
+                person.LastName = string.IsNullOrWhiteSpace(person.LastName) ? existingPerson.LastName : person.LastName.Trim();
+                person.Email = normalizedEmail;
+                person.Phone = normalizedPhone;
+                person.Address = string.IsNullOrWhiteSpace(person.Address) ? existingPerson.Address : person.Address.Trim();
+                person.CreatedAt = existingPerson.CreatedAt;
+
+                // تنظيف وتجهيز كيان User
+                user.UserID = existingUser.UserID;
+                user.PersonID = existingPerson.PersonID;
+                user.Username = normalizedUsername;
+                if (string.IsNullOrWhiteSpace(user.PasswordHash))
+                {
+                    user.PasswordHash = existingUser.PasswordHash;
+                }
+
+                // إرسال الكيانين إلى الريبو لتحديثهما داخل Transaction واحدة
+                bool updated = await _repo.UpdateUser(user, person, ct);
                 if (!updated)
                 {
                     _logger.LogToConsole(
-                        new InvalidOperationException($"Failed to update User with ID {user.UserID}"),
+                        new InvalidOperationException($"Failed to update User/Person for UserID {user.UserID}"),
                         $"UserServices.UpdateUser: Repository returned false for UserID = {user.UserID}");
                     return ServiceResult.Failure($"Failed to update user with ID {user.UserID}.", enServiceErrorType.Unexpected);
                 }
@@ -302,11 +429,10 @@ namespace CMSLogic.Users
             }
             catch (Exception ex)
             {
-                _logger.LogToConsole(ex, $"Error in UserServices.UpdateUser (UserID = {user.UserID})");
+                _logger.LogToConsole(ex, $"Error in UserServices.UpdateUser (UserID = {user?.UserID})");
                 return ServiceResult.Failure("An unexpected error occurred while updating the user.", enServiceErrorType.Unexpected);
             }
         }
-
         public async Task<ServiceResult> DeleteUser(int userID, CancellationToken ct = default)
         {
             if (userID <= 0)
