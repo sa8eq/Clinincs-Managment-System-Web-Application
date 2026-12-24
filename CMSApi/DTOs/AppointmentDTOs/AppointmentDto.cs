@@ -10,7 +10,6 @@ namespace CMSApi.DTOs.AppointmentsDTOs
         public int DoctorID { get; set; }
         public string? DoctorName { get; set; }
         public string? SpecialtyName { get; set; }
-        public int UserID { get; set; }
         public int? ServiceID { get; set; }
         public string? ServiceName { get; set; }
         public DateTime AppointmentDate { get; set; }

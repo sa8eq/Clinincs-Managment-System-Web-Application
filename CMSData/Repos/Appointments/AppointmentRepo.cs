@@ -21,7 +21,7 @@ namespace CMSData.Repos.Appointments
             _logger = logger;
         }
 
-        public async Task<Appointment?> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
+        public async Task<AppointmentListItem?> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
         {
             if (appointmentID <= 0)
             {
@@ -35,8 +35,8 @@ namespace CMSData.Repos.Appointments
             {
                 var param = new SqlParameter("@AppointmentID", SqlDbType.Int) { Value = appointmentID };
 
-                var results = await _dbcontext.Appointments
-                    .FromSqlRaw("EXEC dbo.SP_GetAppointmentByID @AppointmentID", param)
+                var results = await _dbcontext.Database
+                    .SqlQueryRaw<AppointmentListItem>("EXEC dbo.SP_GetAppointmentByID @AppointmentID", param)
                     .ToListAsync(ct);
 
                 return results.FirstOrDefault();
@@ -52,12 +52,24 @@ namespace CMSData.Repos.Appointments
             }
         }
 
-        public async Task<List<AppointmentListItem>> GetAllAppointments(CancellationToken ct = default)
+        public async Task<List<AppointmentListItem>> GetAllAppointments(
+    int pageNumber = 1,
+    int pageSize = 10,
+    CancellationToken ct = default)
         {
+            int safePageNumber = pageNumber < 1 ? 1 : pageNumber;
+            int safePageSize = pageSize < 1 ? 10 : Math.Min(pageSize, 100);
+
             try
             {
+                var pageNumberParam = new SqlParameter("@PageNumber", safePageNumber);
+                var pageSizeParam = new SqlParameter("@PageSize", safePageSize);
+
                 return await _dbcontext.Database
-                    .SqlQueryRaw<AppointmentListItem>("EXEC dbo.SP_GetAllAppointments")
+                    .SqlQueryRaw<AppointmentListItem>(
+                        "EXEC dbo.SP_GetAllAppointments @PageNumber = @PageNumber, @PageSize = @PageSize",
+                        pageNumberParam,
+                        pageSizeParam)
                     .ToListAsync(ct);
             }
             catch (OperationCanceledException)

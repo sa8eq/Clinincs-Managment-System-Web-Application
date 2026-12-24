@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 namespace CMSEntities
 {
@@ -22,6 +23,8 @@ namespace CMSEntities
         public DateTime AppointmentDate { get; set; }
         public string? Status { get; set; }
         public string? Notes { get; set; }
+        [NotMapped]
+        public Specialty? Specilty { get; set; }
         public Patient? Patient { set; get; }
         public Doctor? Doctor { set; get; }
         public User? User { set; get; }

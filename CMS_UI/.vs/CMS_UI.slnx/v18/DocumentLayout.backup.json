@@ -3,16 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMS_UI\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{557D7D7D-9949-468C-928F-9E6F439DDFDD}|..\\CMSData\\CMSData.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsdata\\repos\\users\\userrepo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\visitdtos\\updatevisitdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\controllers\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\visitdtos\\createvisitdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\userdtos\\userdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\controllers\\visitcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\userdtos\\updateuserdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\controllers\\appointmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\appointmentdtos\\updateappointmentdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C7019673-BBB3-43B8-8C3C-F940ED426885}|..\\Entities\\CMSEntities.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\entities\\appointment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\appointmentdtos\\appointmentdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{81E79957-61B0-4338-8178-8B7D2C6A14B2}|..\\CMSApi\\CMSApi.csproj|c:\\users\\sadeq\\desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\clinic managment web app\\cmsapi\\dtos\\appointmentdtos\\createappointmentdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -21,74 +33,128 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 3402,
+          "DockedWidth": 784,
           "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "UserRepo.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Users\\UserRepo.cs",
-              "RelativeDocumentMoniker": "..\\CMSData\\Repos\\Users\\UserRepo.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSData\\Repos\\Users\\UserRepo.cs",
-              "RelativeToolTip": "..\\CMSData\\Repos\\Users\\UserRepo.cs",
-              "ViewState": "AgIAAN8AAAAAAAAAAAAUwPkAAAAJAAAAAAAAAA==",
+              "Title": "UpdateVisitDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\VisitDTOs\\UpdateVisitDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\VisitDTOs\\UpdateVisitDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\VisitDTOs\\UpdateVisitDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\VisitDTOs\\UpdateVisitDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-23T16:29:00.347Z",
+              "WhenOpened": "2026-12-24T18:31:17.202Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "UserController.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\UserController.cs",
-              "RelativeDocumentMoniker": "..\\CMSApi\\Controllers\\UserController.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\UserController.cs",
-              "RelativeToolTip": "..\\CMSApi\\Controllers\\UserController.cs",
-              "ViewState": "AgIAALIBAAAAAAAAAAAAAL4BAAA0AAAAAAAAAA==",
+              "Title": "CreateVisitDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\VisitDTOs\\CreateVisitDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\VisitDTOs\\CreateVisitDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\VisitDTOs\\CreateVisitDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\VisitDTOs\\CreateVisitDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-23T11:56:29.206Z",
+              "WhenOpened": "2026-12-24T18:29:16.011Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
-            }
-          ]
-        },
-        {
-          "DockedWidth": 232,
-          "SelectedChildIndex": 0,
-          "Children": [
+            },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "UserDto.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
-              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
-              "RelativeToolTip": "..\\CMSApi\\DTOs\\UserDTOs\\UserDto.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAUwBoAAAAVAAAAAAAAAA==",
+              "Title": "VisitController.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\VisitController.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\Controllers\\VisitController.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\VisitController.cs",
+              "RelativeToolTip": "..\\CMSApi\\Controllers\\VisitController.cs",
+              "ViewState": "AgIAADMAAAAAAAAAAAAAAFEAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-23T15:55:19.354Z",
+              "WhenOpened": "2026-12-24T18:25:02.801Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "UpdateAppointmentDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\AppointmentDTOs\\UpdateAppointmentDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\AppointmentDTOs\\UpdateAppointmentDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\AppointmentDTOs\\UpdateAppointmentDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\AppointmentDTOs\\UpdateAppointmentDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T18:10:28.462Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Appointment.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\Entities\\Appointment.cs",
+              "RelativeDocumentMoniker": "..\\Entities\\Appointment.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\Entities\\Appointment.cs",
+              "RelativeToolTip": "..\\Entities\\Appointment.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T18:03:51.144Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AppointmentController.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\AppointmentController.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\Controllers\\AppointmentController.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\Controllers\\AppointmentController.cs",
+              "RelativeToolTip": "..\\CMSApi\\Controllers\\AppointmentController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEgAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T13:19:46.561Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }
           ]
         },
         {
-          "DockedWidth": 197,
+          "DockedWidth": 44,
           "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "UpdateUserDto.cs",
-              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
-              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
-              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
-              "RelativeToolTip": "..\\CMSApi\\DTOs\\UserDTOs\\UpdateUserDto.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAALiEwB0AAAAAAAAAAAAAAA==",
+              "DocumentIndex": 6,
+              "Title": "AppointmentDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\AppointmentDTOs\\AppointmentDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\AppointmentDTOs\\AppointmentDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\AppointmentDTOs\\AppointmentDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\AppointmentDTOs\\AppointmentDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-23T15:26:37.574Z",
+              "WhenOpened": "2026-12-24T17:52:56.01Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        },
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "CreateAppointmentDto.cs",
+              "DocumentMoniker": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\AppointmentDTOs\\CreateAppointmentDto.cs",
+              "RelativeDocumentMoniker": "..\\CMSApi\\DTOs\\AppointmentDTOs\\CreateAppointmentDto.cs",
+              "ToolTip": "C:\\Users\\sadeq\\Desktop\\\u0643\u0648\u0631\u0633\u0627\u062A \u0645\u0627\u0628\u0639\u062F \u0627\u0644\u062E\u0627\u0631\u0637\u0629\\\u0645\u0634\u0627\u0631\u064A\u0639\\Clinic Managment Web App\\CMSApi\\DTOs\\AppointmentDTOs\\CreateAppointmentDto.cs",
+              "RelativeToolTip": "..\\CMSApi\\DTOs\\AppointmentDTOs\\CreateAppointmentDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-24T13:29:40.915Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }

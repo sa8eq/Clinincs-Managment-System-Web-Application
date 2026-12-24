@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace CMSApi.DTOs.VisitsDTOs
+namespace CMSApi.DTOs.VisitDTOs
 {
     public class UpdateVisitDto
     {

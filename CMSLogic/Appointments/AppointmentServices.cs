@@ -21,11 +21,12 @@ namespace CMSLogic.Appointments
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public async Task<ServiceResult<List<AppointmentListItem>>> GetAllAppointments(CancellationToken ct = default)
+        public async Task<ServiceResult<List<AppointmentListItem>>> GetAllAppointments(int pageNumber = 1, int pageSize = 1, CancellationToken ct = default)
         {
+            
             try
             {
-                List<AppointmentListItem> apps = await _repo.GetAllAppointments(ct);
+                List<AppointmentListItem> apps = await _repo.GetAllAppointments(pageNumber, pageSize, ct);
                 return ServiceResult<List<AppointmentListItem>>.Success(apps);
             }
             catch (OperationCanceledException)
@@ -39,28 +40,28 @@ namespace CMSLogic.Appointments
             }
         }
 
-        public async Task<ServiceResult<Appointment>> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
+        public async Task<ServiceResult<AppointmentListItem>> GetAppointmentByID(int appointmentID, CancellationToken ct = default)
         {
             if (appointmentID <= 0)
             {
                 _logger.LogToConsole(
                     new ArgumentOutOfRangeException(nameof(appointmentID), "AppointmentID must be greater than zero"),
                     $"AppointmentService.GetAppointmentByID: Invalid AppointmentID = {appointmentID}");
-                return ServiceResult<Appointment>.Failure($"AppointmentID must be greater than zero. AppointmentService.GetAppointmentByID: Invalid AppointmentID = {appointmentID}");
+                return ServiceResult<AppointmentListItem>.Failure($"AppointmentID must be greater than zero. AppointmentService.GetAppointmentByID: Invalid AppointmentID = {appointmentID}");
             }
 
             try
             {
-                Appointment? appointment = await _repo.GetAppointmentByID(appointmentID, ct);
+                AppointmentListItem appointment = await _repo.GetAppointmentByID(appointmentID, ct);
                 if (appointment == null)
                 {
                     _logger.LogToConsole(
                         new KeyNotFoundException($"Appointment with ID {appointmentID} was not found"),
                         $"AppointmentService.GetAppointmentByID: AppointmentID = {appointmentID} not found");
-                    return ServiceResult<Appointment>.Failure($"Appointment with ID {appointmentID} was not found", enServiceErrorType.NotFound);
+                    return ServiceResult<AppointmentListItem>.Failure($"Appointment with ID {appointmentID} was not found", enServiceErrorType.NotFound);
 
                 }
-                return ServiceResult<Appointment>.Success(appointment);
+                return ServiceResult<AppointmentListItem>.Success(appointment);
             }
             catch (OperationCanceledException)
             {
@@ -69,7 +70,7 @@ namespace CMSLogic.Appointments
             catch (Exception ex)
             {
                 _logger.LogToConsole(ex, $"AppointmentService.GetAppointmentByID(AppointmentID = {appointmentID}) Failed");
-                return ServiceResult<Appointment>.Failure("An unexpected error occurred while retrieving the appointment.", enServiceErrorType.Unexpected);
+                return ServiceResult<AppointmentListItem>.Failure("An unexpected error occurred while retrieving the appointment.", enServiceErrorType.Unexpected);
             }
         }
 

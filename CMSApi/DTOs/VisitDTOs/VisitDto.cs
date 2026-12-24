@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace CMSApi.DTOs.VisitsDTOs
+namespace CMSApi.DTOs.VisitDTOs
 {
     public class VisitDto
     {
